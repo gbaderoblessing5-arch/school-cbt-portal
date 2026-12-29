@@ -288,7 +288,44 @@ async function viewStudents() {
   }
 }
 
+async function registerTeacher() {
+  const full_name = prompt("Enter the teacher's full name:");
 
+  if (!full_name || !full_name.trim()) {
+    alert("Teacher name is required.");
+    return;
+  }
+
+  if (!confirm("Register " + full_name + " as a teacher?")) {
+    return;
+  }
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "create-teacher",
+      {
+        body: {
+          full_name: full_name.trim()
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Teacher registration failed.");
+    }
+
+    alert(
+      "TEACHER REGISTERED SUCCESSFULLY\n\n" +
+      "Name: " + data.teacher.full_name + "\n" +
+      "Teacher ID: " + data.teacher.teacher_id + "\n" +
+      "Initial Password: " + data.teacher.initial_password
+    );
+
+  } catch (error) {
+    alert("Unable to register teacher: " + error.message);
+  }
+      }
 async function loadDashboard(){
  const status = document.getElementById("status");
 
