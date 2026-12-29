@@ -265,7 +265,7 @@ async function viewStudents() {
       panel.appendChild(empty);
     }
 
-    students.forEach((student, index) => {
+    , index) => {
       const card = document.createElement("div");
       card.style.cssText =
         "padding:13px;margin-top:12px;border:1px solid #dce4ef;border-radius:8px;";
@@ -281,6 +281,36 @@ async function viewStudents() {
         (student.classes?.class_name || "Not assigned");
       details.style.cssText = "font-size:13px;color:#52627a;";
       card.appendChild(details);
+      const editButton = document.createElement("button");
+editButton.textContent = "Edit Student";
+editButton.style.cssText =
+  "margin-top:8px;background:#123c78;";
+
+editButton.onclick = async () => {
+  const newName = prompt(
+    "Enter the student's new name:",
+    student.full_name
+  );
+
+  if (!newName || !newName.trim()) return;
+
+  const { error } = await db
+    .from("profiles")
+    .update({ full_name: newName.trim() })
+    .eq("id", student.id)
+    .eq("role", "student");
+
+  if (error) {
+    alert("Unable to update student: " + error.message);
+    return;
+  }
+
+  alert("Student details updated successfully.");
+  modal.remove();
+  viewStudents();
+};
+
+card.appendChild(editButton);
 
       panel.appendChild(card);
     });
