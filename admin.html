@@ -227,7 +227,7 @@ async function viewStudents() {
   try {
     const { data: students, error } = await db
       .from("profiles")
-      .select("full_name, login_id, classes(class_name)")
+      .select("id, full_name, login_id, classes(class_name)")
       .eq("role", "student")
       .order("full_name");
 
