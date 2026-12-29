@@ -411,6 +411,46 @@ editButton.onclick = async () => {
 };
 
 card.appendChild(editButton);
+      const detailsButton = document.createElement("button");
+detailsButton.textContent = "View Details";
+detailsButton.style.cssText =
+  "margin-top:8px;margin-left:8px;background:#123c78;";
+
+detailsButton.onclick = async () => {
+  try {
+    const { data: assignments, error } = await db
+      .from("teacher_assignments")
+      .select("classes(class_name), subjects(subject_name)")
+      .eq("teacher_id", teacher.id);
+
+    if (error) throw error;
+
+    let details = "TEACHER DETAILS\n\n";
+    details += "Name: " + teacher.full_name + "\n";
+    details += "Teacher ID: " + teacher.login_id + "\n\n";
+    details += "ASSIGNED CLASSES AND SUBJECTS\n";
+
+    if (!assignments || assignments.length === 0) {
+      details += "No classes or subjects assigned yet.";
+    } else {
+      assignments.forEach((item, index) => {
+        details +=
+          (index + 1) + ". " +
+          (item.classes?.class_name || "Unknown class") +
+          " - " +
+          (item.subjects?.subject_name || "Unknown subject") +
+          "\n";
+      });
+    }
+
+    alert(details);
+
+  } catch (error) {
+    alert("Unable to load teacher details: " + error.message);
+  }
+};
+
+card.appendChild(detailsButton);
       const resetButton = document.createElement("button");
 resetButton.textContent = "Reset Password";
 resetButton.style.cssText = "margin-top:8px;margin-left:8px;background:#087a43;";
