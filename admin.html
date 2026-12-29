@@ -445,6 +445,41 @@ resetButton.onclick = async () => {
 };
 
 card.appendChild(resetButton);
+      const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete Teacher";
+deleteButton.style.cssText = "margin-top:8px;margin-left:8px;background:#b42318;";
+
+deleteButton.onclick = async () => {
+  const confirmed = confirm(
+    "Are you sure you want to permanently delete " +
+    teacher.full_name + " (" + teacher.login_id + ")?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "delete-teacher",
+      {
+        body: { teacher_id: teacher.id }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Teacher deletion failed.");
+    }
+
+    alert("Teacher deleted successfully.");
+    modal.remove();
+    viewTeachers();
+
+  } catch (error) {
+    alert("Unable to delete teacher: " + error.message);
+  }
+};
+
+card.appendChild(deleteButton);
 
       panel.appendChild(card);
     });
