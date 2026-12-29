@@ -137,9 +137,83 @@ const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function comingSoon(section){
- alert(section + " will be developed in the next stage.");
+
+async function comingSoon(section) {
+  if (section !== "Student Management") {
+    alert(section + " will be developed in the next stage.");
+    return;
+  }
+
+  try {
+    const fullName = prompt("Enter the student's full name:");
+    if (!fullName || !fullName.trim()) return;
+
+    const { data: classes, error: classError } = await db
+      .from("classes")
+      .select("id, class_name")
+      .order("class_name");
+
+    if (classError) throw classError;
+    if (!classes || classes.length === 0) {
+      alert("No classes are available.");
+      return;
+    }
+
+    const classList = classes
+      .map((c, i) => `${i + 1}. ${c.class_name}`)
+      .join("\n");
+
+    const choice = prompt(
+      "Choose the student's class by number:\n\n" + classList
+    );
+
+    if (choice === null) return;
+
+    const selectedClass = classes[Number(choice) - 1];
+
+    if (!selectedClass) {
+      alert("Invalid class selection.");
+      return;
+    }
+
+    const { data: sessionData } = await db.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    if (!token) {
+      alert("Your session has expired. Please log in again.");
+      window.location.href = "index.html";
+      return;
+    }
+
+    const { data, error } = await db.functions.invoke(
+      "super-processor",
+      {
+        body: {
+          full_name: fullName.trim(),
+          class_id: selectedClass.id
+        }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Student registration failed.");
+    }
+
+    alert(
+      "STUDENT REGISTERED SUCCESSFULLY\n\n" +
+      "Name: " + data.student.full_name + "\n" +
+      "Class: " + data.student.class_name + "\n" +
+      "Matric Number: " + data.student.matric_number + "\n" +
+      "Initial Password: " + data.student.initial_password +
+      "\n\nSave these login details securely."
+    );
+
+  } catch (error) {
+    alert("Registration error: " + error.message);
+  }
 }
+
 
 async function loadDashboard(){
  const status = document.getElementById("status");
