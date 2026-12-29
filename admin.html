@@ -451,6 +451,83 @@ detailsButton.onclick = async () => {
 };
 
 card.appendChild(detailsButton);
+      const assignButton = document.createElement("button");
+assignButton.textContent = "Assign Class & Subject";
+assignButton.style.cssText =
+  "margin-top:8px;margin-left:8px;background:#087a43;";
+
+assignButton.onclick = async () => {
+  try {
+    const { data: classes, error: classError } = await db
+      .from("classes")
+      .select("id, class_name")
+      .order("class_name");
+
+    if (classError) throw classError;
+
+    const classList = classes.map((c, i) =>
+      (i + 1) + ". " + c.class_name
+    ).join("\n");
+
+    const classChoice = Number(prompt(
+      "Choose a class for " + teacher.full_name + ":\n\n" + classList
+    ));
+
+    if (!classChoice || !classes[classChoice - 1]) return;
+
+    const selectedClass = classes[classChoice - 1];
+
+    const { data: subjects, error: subjectError } = await db
+      .from("subjects")
+      .select("id, subject_name")
+      .eq("class_id", selectedClass.id)
+      .order("subject_name");
+
+    if (subjectError) throw subjectError;
+
+    if (!subjects.length) {
+      alert("No subjects found for this class.");
+      return;
+    }
+
+    const subjectList = subjects.map((s, i) =>
+      (i + 1) + ". " + s.subject_name
+    ).join("\n");
+
+    const subjectChoice = Number(prompt(
+      "Choose a subject:\n\n" + subjectList
+    ));
+
+    if (!subjectChoice || !subjects[subjectChoice - 1]) return;
+
+    const selectedSubject = subjects[subjectChoice - 1];
+
+    const { error: insertError } = await db
+      .from("teacher_assignments")
+      .insert({
+        teacher_id: teacher.id,
+        class_id: selectedClass.id,
+        subject_id: selectedSubject.id
+      });
+
+    if (insertError) throw insertError;
+
+    alert(
+      "Assignment successful!\n\n" +
+      "Teacher: " + teacher.full_name + "\n" +
+      "Class: " + selectedClass.class_name + "\n" +
+      "Subject: " + selectedSubject.subject_name
+    );
+
+    modal.remove();
+    viewTeachers();
+
+  } catch (error) {
+    alert("Unable to assign subject: " + error.message);
+  }
+};
+
+card.appendChild(assignButton);
       const resetButton = document.createElement("button");
 resetButton.textContent = "Reset Password";
 resetButton.style.cssText = "margin-top:8px;margin-left:8px;background:#087a43;";
