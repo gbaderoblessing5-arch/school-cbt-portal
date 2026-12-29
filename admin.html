@@ -528,6 +528,69 @@ assignButton.onclick = async () => {
 };
 
 card.appendChild(assignButton);
+      const removeAssignmentButton = document.createElement("button");
+removeAssignmentButton.textContent = "Remove Assignment";
+removeAssignmentButton.style.cssText =
+  "margin-top:8px;margin-left:8px;background:#b42318;";
+
+removeAssignmentButton.onclick = async () => {
+  try {
+    const { data: assignments, error } = await db
+      .from("teacher_assignments")
+      .select("id, classes(class_name), subjects(subject_name)")
+      .eq("teacher_id", teacher.id);
+
+    if (error) throw error;
+
+    if (!assignments || assignments.length === 0) {
+      alert("This teacher has no assignments to remove.");
+      return;
+    }
+
+    const assignmentList = assignments.map((item, index) =>
+      (index + 1) + ". " +
+      (item.classes?.class_name || "Unknown class") +
+      " - " +
+      (item.subjects?.subject_name || "Unknown subject")
+    ).join("\n");
+
+    const choice = Number(prompt(
+      "Choose the assignment to remove:\n\n" + assignmentList
+    ));
+
+    if (!choice || !assignments[choice - 1]) return;
+
+    const selected = assignments[choice - 1];
+
+    if (!confirm(
+      "Remove " +
+      selected.subjects?.subject_name +
+      " from " +
+      selected.classes?.class_name +
+      " for " +
+      teacher.full_name +
+      "?"
+    )) return;
+
+    const { error: deleteError } = await db
+      .from("teacher_assignments")
+      .delete()
+      .eq("id", selected.id)
+      .eq("teacher_id", teacher.id);
+
+    if (deleteError) throw deleteError;
+
+    alert("Teacher assignment removed successfully.");
+
+    modal.remove();
+    viewTeachers();
+
+  } catch (error) {
+    alert("Unable to remove assignment: " + error.message);
+  }
+};
+
+card.appendChild(removeAssignmentButton);
       const resetButton = document.createElement("button");
 resetButton.textContent = "Reset Password";
 resetButton.style.cssText = "margin-top:8px;margin-left:8px;background:#087a43;";
