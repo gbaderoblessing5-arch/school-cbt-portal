@@ -4,379 +4,164 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123b70">
+<meta name="theme-color" content="#123c78">
 <title>Dovefield International School | CBT Portal</title>
-
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f7fc;
-  color: #172b4d;
-  min-height: 100vh;
-}
-
-header {
-  background: white;
-  padding: 16px 6%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: 0 2px 12px #123b7010;
-}
-
-.school-logo {
-  width: 43px;
-  height: 43px;
-  background: #e7f0ff;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 23px;
-}
-
-.school-name {
-  font-size: 16px;
-  color: #123b70;
-  font-weight: bold;
-}
-
-.school-subtitle {
-  font-size: 11px;
-  color: #667085;
-  margin-top: 4px;
-}
-
-.hero {
-  background: linear-gradient(135deg,#123b70,#2674c9);
-  color: white;
-  text-align: center;
-  padding: 55px 20px;
-}
-
-.hero h1 {
-  font-size: 29px;
-  margin-bottom: 13px;
-}
-
-.hero p {
-  max-width: 580px;
-  margin: auto;
-  line-height: 1.7;
-  color: #e2edff;
-}
-
-main {
-  max-width: 1050px;
-  margin: auto;
-  padding: 40px 20px;
-}
-
-.heading {
-  text-align: center;
-  margin-bottom: 27px;
-}
-
-.heading h2 {
-  color: #123b70;
-  margin-bottom: 9px;
-}
-
-.heading p {
-  color: #667085;
-  font-size: 14px;
-}
-
-.portal-grid {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 18px;
-}
-
-.portal {
-  background: white;
-  border: 1px solid #dce6f3;
-  border-radius: 15px;
-  padding: 25px 18px;
-  text-align: center;
-  box-shadow: 0 5px 18px #123b7009;
-}
-
-.portal-icon {
-  font-size: 35px;
-  margin-bottom: 13px;
-}
-
-.portal h3 {
-  color: #123b70;
-  margin-bottom: 10px;
-}
-
-.portal p {
-  color: #667085;
-  font-size: 13px;
-  line-height: 1.6;
-  min-height: 60px;
-}
-
-button {
-  cursor: pointer;
-  border: none;
-  border-radius: 8px;
-  padding: 13px 18px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.portal button {
-  width: 100%;
-  background: #1765b5;
-  color: white;
-  margin-top: 18px;
-}
-
-.portal button:hover {
-  background: #123b70;
-}
-
-.login-section {
-  display: none;
-  max-width: 430px;
-  margin: 35px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 15px;
-  border: 1px solid #dce6f3;
-  box-shadow: 0 5px 20px #123b7010;
-}
-
-.login-section h2 {
-  color: #123b70;
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.login-section p {
-  text-align: center;
-  color: #667085;
-  font-size: 13px;
-  margin-bottom: 20px;
-}
-
-.login-section label {
-  display: block;
-  font-size: 13px;
-  margin: 13px 0 7px;
-  font-weight: bold;
-}
-
-.login-section input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.login-button {
-  width: 100%;
-  background: #1765b5;
-  color: white;
-  margin-top: 20px;
-}
-
-.back-button {
-  width: 100%;
-  background: #e8eef7;
-  color: #123b70;
-  margin-top: 10px;
-}
-
-footer {
-  text-align: center;
-  background: #123b70;
-  color: white;
-  padding: 20px;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-@media(max-width:650px) {
-  .portal-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero h1 {
-    font-size: 24px;
-  }
-
-  .portal p {
-    min-height: auto;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243a}
+header{background:#123c78;color:white;padding:22px 15px;text-align:center}
+.logo{font-size:35px}
+header h1{font-size:22px;margin:8px 0}
+header p{margin:5px 0;font-size:14px}
+main{max-width:850px;margin:35px auto;padding:15px}
+.welcome{text-align:center;margin-bottom:25px}
+.welcome h2{color:#123c78}
+.portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:white;padding:25px 18px;border-radius:12px;text-align:center;box-shadow:0 3px 12px #00000012;border:1px solid #e0e7f1}
+.card h3{color:#123c78}
+.card p{font-size:14px;color:#637087}
+button{background:#123c78;color:white;border:0;border-radius:7px;padding:12px 20px;font-size:15px;cursor:pointer;width:100%}
+button:hover{background:#0b2b59}
+.modal{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:15px;z-index:5}
+.modal-box{background:white;width:100%;max-width:390px;padding:25px;border-radius:12px}
+.modal-box h2{color:#123c78;text-align:center}
+input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd5e2;border-radius:7px;font-size:15px}
+label{font-weight:bold;font-size:14px}
+.close{background:#68778d;margin-top:10px}
+#message{text-align:center;font-size:14px;margin-top:12px;line-height:1.5}
+footer{text-align:center;color:#68778d;font-size:13px;padding:25px}
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="school-logo">🏫</div>
-  <div>
-    <div class="school-name">
-      Dovefield International School
-    </div>
-    <div class="school-subtitle">
-      CBT Examination Portal
-    </div>
-  </div>
+<div class="logo">🏫</div>
+<h1>Dovefield International School</h1>
+<p>Computer Based Test Examination Portal</p>
 </header>
 
-<section class="hero">
-  <h1>Welcome to Our CBT Portal</h1>
-  <p>
-    A digital school examination and academic
-    management platform for administrators,
-    teachers and students.
-  </p>
-</section>
-
 <main>
+<div class="welcome">
+<h2>Welcome to Our CBT Portal</h2>
+<p>Please select your portal to continue.</p>
+</div>
 
-  <div class="heading">
-    <h2>Select Your Portal</h2>
-    <p>Select your account type to continue.</p>
-  </div>
+<div class="portals">
+<div class="card">
+<h3>Administrator</h3>
+<p>Manage students, teachers, classes, subjects and examinations.</p>
+<button onclick="openLogin('Admin')">Admin Login</button>
+</div>
 
-  <div class="portal-grid">
+<div class="card">
+<h3>Teacher</h3>
+<p>Manage examinations, questions and student results.</p>
+<button onclick="openLogin('Teacher')">Teacher Login</button>
+</div>
 
-    <div class="portal">
-      <div class="portal-icon">🏫</div>
-      <h3>Admin Portal</h3>
-      <p>
-        Manage students, teachers, classes,
-        subjects and school examinations.
-      </p>
-      <button onclick="openLogin('Admin')">
-        Admin Login
-      </button>
-    </div>
-
-    <div class="portal">
-      <div class="portal-icon">👨‍🏫</div>
-      <h3>Teacher Portal</h3>
-      <p>
-        Create examinations, add questions,
-        set answers and manage assigned classes.
-      </p>
-      <button onclick="openLogin('Teacher')">
-        Teacher Login
-      </button>
-    </div>
-
-    <div class="portal">
-      <div class="portal-icon">🎓</div>
-      <h3>Student Portal</h3>
-      <p>
-        Register subjects, take examinations
-        and view released results.
-      </p>
-      <button onclick="openLogin('Student')">
-        Student Login
-      </button>
-    </div>
-
-  </div>
-
-  <section class="login-section" id="loginSection">
-
-    <h2 id="loginHeading">Account Login</h2>
-    <p>Enter your assigned login details.</p>
-
-    <form id="loginForm">
-
-      <label for="loginId">
-        Username or Matriculation Number
-      </label>
-
-      <input
-        id="loginId"
-        type="text"
-        placeholder="Enter your login ID"
-        required
-      >
-
-      <label for="password">
-        Password
-      </label>
-
-      <input
-        id="password"
-        type="password"
-        placeholder="Enter your password"
-        required
-      >
-
-      <button class="login-button" type="submit">
-        Login to Portal
-      </button>
-
-      <button
-        class="back-button"
-        type="button"
-        onclick="closeLogin()"
-      >
-        Back to Portal Selection
-      </button>
-
-    </form>
-
-  </section>
-
+<div class="card">
+<h3>Student</h3>
+<p>Access registered subjects and take examinations.</p>
+<button onclick="openLogin('Student')">Student Login</button>
+</div>
+</div>
 </main>
 
+<div class="modal" id="loginModal">
+<div class="modal-box">
+<h2 id="loginTitle">Admin Login</h2>
+
+<form id="loginForm">
+<label for="loginId">Login ID</label>
+<input id="loginId" type="text" placeholder="Enter your login ID" required>
+
+<label for="password">Password</label>
+<input id="password" type="password" placeholder="Enter your password" required>
+
+<button id="loginButton" type="submit">Login</button>
+</form>
+
+<p id="message"></p>
+<button class="close" onclick="closeLogin()">Back</button>
+</div>
+</div>
+
 <footer>
-  © 2026 Dovefield International School<br>
-  CBT Examination Portal
+© 2026 Dovefield International School. All rights reserved.
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://hedvcljtqmndewdybnpy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 let selectedRole = "";
 
 function openLogin(role) {
-  selectedRole = role;
-
-  document.getElementById("loginHeading").textContent =
-    role + " Login";
-
-  document.getElementById("loginSection").style.display =
-    "block";
-
-  document.getElementById("loginSection").scrollIntoView({
-    behavior: "smooth"
-  });
+  selectedRole = role.toLowerCase();
+  document.getElementById("loginTitle").textContent = role + " Login";
+  document.getElementById("loginModal").style.display = "flex";
+  document.getElementById("message").textContent = "";
 }
 
 function closeLogin() {
-  document.getElementById("loginSection").style.display =
-    "none";
+  document.getElementById("loginModal").style.display = "none";
 }
 
-document.getElementById("loginForm").addEventListener(
-  "submit",
-  function(event) {
-    event.preventDefault();
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-    alert(
-      selectedRole +
-      " authentication will be connected in the next development stage."
-    );
+  const loginId = document.getElementById("loginId").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+  const loginButton = document.getElementById("loginButton");
+
+  if (selectedRole !== "admin") {
+    message.textContent = "Teacher and Student authentication will be connected in the next development stage.";
+    return;
   }
-);
+
+  message.textContent = "Checking account...";
+  loginButton.disabled = true;
+  loginButton.textContent = "Please wait...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: "gbaderoblessing5@gmail.com",
+      password: password
+    });
+
+    if (error) throw error;
+
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("id, full_name, login_id, role")
+      .eq("id", data.user.id)
+      .eq("login_id", loginId)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!profile) {
+      await supabaseClient.auth.signOut();
+      throw new Error("Invalid Admin Login ID or account role.");
+    }
+
+    message.textContent = "Login successful. Admin dashboard will be connected in the next development stage.";
+
+  } catch (error) {
+    message.textContent = error.message || "Login failed. Please check your details.";
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Login";
+  }
+});
 </script>
 
 </body>
