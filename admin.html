@@ -335,7 +335,7 @@ async function registerTeacher() {
   try {
     const { data: teachers, error } = await db
       .from("profiles")
-      .select("full_name, login_id")
+      .select("id, full_name, login_id")
       .eq("role", "teacher")
       .order("full_name");
 
@@ -386,6 +386,31 @@ async function registerTeacher() {
       details.textContent = "Teacher ID: " + teacher.login_id;
       details.style.cssText = "font-size:13px;color:#52627a;";
       card.appendChild(details);
+      const editButton = document.createElement("button");
+editButton.textContent = "Edit Teacher";
+editButton.style.cssText = "margin-top:8px;background:#123c78;";
+editButton.onclick = async () => {
+  const newName = prompt("Enter the teacher's new name:", teacher.full_name);
+
+  if (!newName || !newName.trim()) return;
+
+  const { error } = await db
+    .from("profiles")
+    .update({ full_name: newName.trim() })
+    .eq("id", teacher.id)
+    .eq("role", "teacher");
+
+  if (error) {
+    alert("Unable to update teacher: " + error.message);
+    return;
+  }
+
+  alert("Teacher name updated successfully.");
+  modal.remove();
+  viewTeachers();
+};
+
+card.appendChild(editButton);
 
       panel.appendChild(card);
     });
