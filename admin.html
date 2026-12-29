@@ -265,7 +265,7 @@ async function viewStudents() {
       panel.appendChild(empty);
     }
 
-    , index) => {
+    students.forEach((student, index) => {
       const card = document.createElement("div");
       card.style.cssText =
         "padding:13px;margin-top:12px;border:1px solid #dce4ef;border-radius:8px;";
