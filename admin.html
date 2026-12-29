@@ -411,6 +411,40 @@ editButton.onclick = async () => {
 };
 
 card.appendChild(editButton);
+      const resetButton = document.createElement("button");
+resetButton.textContent = "Reset Password";
+resetButton.style.cssText = "margin-top:8px;margin-left:8px;background:#087a43;";
+
+resetButton.onclick = async () => {
+  if (!confirm("Reset password for " + teacher.full_name + "?")) return;
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "reset-teacher-password",
+      {
+        body: { teacher_id: teacher.id }
+      }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Password reset failed.");
+    }
+
+    alert(
+      "PASSWORD RESET SUCCESSFUL\n\n" +
+      "Teacher: " + data.teacher.full_name + "\n" +
+      "Teacher ID: " + data.teacher.teacher_id + "\n" +
+      "New Password: " + data.teacher.new_password +
+      "\n\nCopy and give this password securely to the teacher."
+    );
+
+  } catch (error) {
+    alert("Unable to reset password: " + error.message);
+  }
+};
+
+card.appendChild(resetButton);
 
       panel.appendChild(card);
     });
