@@ -9,388 +9,375 @@
 
 <style>
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 body {
   font-family: Arial, sans-serif;
   background: #f4f7fc;
-  color: #1d2939;
+  color: #172b4d;
+  min-height: 100vh;
 }
 
 header {
-  background: #123b70;
-  color: white;
-  padding: 18px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.logo {
+  background: white;
+  padding: 16px 6%;
   display: flex;
   align-items: center;
   gap: 12px;
+  box-shadow: 0 2px 12px #123b7010;
 }
 
-.logo-icon {
-  background: white;
-  color: #123b70;
-  width: 45px;
-  height: 45px;
+.school-logo {
+  width: 43px;
+  height: 43px;
+  background: #e7f0ff;
   border-radius: 12px;
   display: grid;
   place-items: center;
   font-size: 23px;
+}
+
+.school-name {
+  font-size: 16px;
+  color: #123b70;
   font-weight: bold;
 }
 
-.logo h2 {
-  font-size: 17px;
-}
-
-.logo p {
+.school-subtitle {
   font-size: 11px;
+  color: #667085;
   margin-top: 4px;
-  color: #d7e7ff;
 }
 
 .hero {
-  background: linear-gradient(135deg, #123b70, #2674c9);
+  background: linear-gradient(135deg,#123b70,#2674c9);
   color: white;
-  padding: 65px 7%;
   text-align: center;
+  padding: 55px 20px;
 }
 
 .hero h1 {
-  font-size: 32px;
-  margin-bottom: 15px;
+  font-size: 29px;
+  margin-bottom: 13px;
 }
 
 .hero p {
-  max-width: 650px;
+  max-width: 580px;
   margin: auto;
   line-height: 1.7;
-  color: #e4efff;
+  color: #e2edff;
 }
 
-.section {
-  padding: 45px 7%;
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 40px 20px;
+}
+
+.heading {
   text-align: center;
+  margin-bottom: 27px;
 }
 
-.section h2 {
+.heading h2 {
   color: #123b70;
-  margin-bottom: 12px;
+  margin-bottom: 9px;
 }
 
-.section-intro {
+.heading p {
   color: #667085;
-  margin-bottom: 30px;
+  font-size: 14px;
 }
 
 .portal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-  max-width: 1050px;
-  margin: auto;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
 }
 
-.portal-card {
+.portal {
   background: white;
-  border: 1px solid #dce7f5;
-  border-radius: 16px;
-  padding: 28px 20px;
-  box-shadow: 0 5px 20px rgba(18,59,112,0.06);
-}
-
-.portal-card h3 {
-  color: #123b70;
-  margin: 15px 0 10px;
-}
-
-.portal-card p {
-  color: #667085;
-  font-size: 14px;
-  line-height: 1.6;
+  border: 1px solid #dce6f3;
+  border-radius: 15px;
+  padding: 25px 18px;
+  text-align: center;
+  box-shadow: 0 5px 18px #123b7009;
 }
 
 .portal-icon {
   font-size: 35px;
+  margin-bottom: 13px;
 }
 
-.portal-card button {
-  margin-top: 20px;
+.portal h3 {
+  color: #123b70;
+  margin-bottom: 10px;
+}
+
+.portal p {
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 60px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.portal button {
+  width: 100%;
   background: #1765b5;
   color: white;
-  border: none;
-  padding: 12px 22px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
+  margin-top: 18px;
 }
 
-.portal-card button:hover {
+.portal button:hover {
   background: #123b70;
 }
-</style>
-</head>
-<style>
+
 .login-section {
-  background: #eaf2fc;
-  padding: 45px 7%;
-  text-align: center;
+  display: none;
+  max-width: 430px;
+  margin: 35px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  border: 1px solid #dce6f3;
+  box-shadow: 0 5px 20px #123b7010;
 }
 
 .login-section h2 {
   color: #123b70;
-  margin-bottom: 12px;
+  text-align: center;
+  margin-bottom: 8px;
 }
 
 .login-section p {
+  text-align: center;
   color: #667085;
-  margin-bottom: 25px;
+  font-size: 13px;
+  margin-bottom: 20px;
 }
 
-.login-box {
-  max-width: 430px;
-  margin: auto;
-  background: white;
-  padding: 28px;
-  border-radius: 15px;
-  box-shadow: 0 5px 20px rgba(18,59,112,0.08);
+.login-section label {
+  display: block;
+  font-size: 13px;
+  margin: 13px 0 7px;
+  font-weight: bold;
 }
 
-.login-box input,
-.login-box select {
+.login-section input {
   width: 100%;
   padding: 13px;
-  margin: 9px 0;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
 }
 
-.login-box button {
+.login-button {
   width: 100%;
-  padding: 13px;
   background: #1765b5;
   color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: bold;
-  margin-top: 12px;
-  cursor: pointer;
+  margin-top: 20px;
 }
 
-.login-box button:hover {
-  background: #123b70;
-}
-
-.info-section {
-  padding: 40px 7%;
-  text-align: center;
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 18px;
-  max-width: 950px;
-  margin: 25px auto 0;
-}
-
-.info-card {
-  background: white;
-  border: 1px solid #dce7f5;
-  padding: 22px;
-  border-radius: 12px;
-}
-
-.info-card h3 {
-  color: #1765b5;
-  margin-bottom: 10px;
-}
-
-.info-card p {
-  font-size: 14px;
-  color: #667085;
-  line-height: 1.6;
+.back-button {
+  width: 100%;
+  background: #e8eef7;
+  color: #123b70;
+  margin-top: 10px;
 }
 
 footer {
+  text-align: center;
   background: #123b70;
   color: white;
-  text-align: center;
-  padding: 22px;
-  font-size: 13px;
+  padding: 20px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
-@media(max-width:600px) {
+@media(max-width:650px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+
   .hero h1 {
-    font-size: 25px;
+    font-size: 24px;
   }
 
-  header {
-    padding: 15px 5%;
-  }
-
-  .section,
-  .login-section,
-  .info-section {
-    padding: 35px 5%;
+  .portal p {
+    min-height: auto;
   }
 }
 </style>
+</head>
 
 <body>
 
 <header>
-  <div class="logo">
-    <div class="logo-icon">D</div>
-    <div>
-      <h2>Dovefield International School</h2>
-      <p>CBT Examination Portal</p>
+  <div class="school-logo">🏫</div>
+  <div>
+    <div class="school-name">
+      Dovefield International School
+    </div>
+    <div class="school-subtitle">
+      CBT Examination Portal
     </div>
   </div>
 </header>
 
 <section class="hero">
-  <h1>Welcome to Our CBT Examination Portal</h1>
+  <h1>Welcome to Our CBT Portal</h1>
   <p>
-    A modern digital examination platform designed to
-    make school examinations, subject registration,
-    assessment and result management easier.
+    A digital school examination and academic
+    management platform for administrators,
+    teachers and students.
   </p>
 </section>
 
-<section class="section">
-  <h2>Select Your Portal</h2>
-  <p class="section-intro">
-    Choose the appropriate portal to continue.
-  </p>
+<main>
+
+  <div class="heading">
+    <h2>Select Your Portal</h2>
+    <p>Select your account type to continue.</p>
+  </div>
 
   <div class="portal-grid">
 
-    <div class="portal-card">
+    <div class="portal">
       <div class="portal-icon">🏫</div>
-      <h3>School Admin</h3>
+      <h3>Admin Portal</h3>
       <p>
-        Manage school information, teachers,
-        students, classes and examinations.
+        Manage students, teachers, classes,
+        subjects and school examinations.
       </p>
-      <button onclick="showLogin('admin')">
+      <button onclick="openLogin('Admin')">
         Admin Login
       </button>
     </div>
 
-    <div class="portal-card">
+    <div class="portal">
       <div class="portal-icon">👨‍🏫</div>
       <h3>Teacher Portal</h3>
       <p>
-        Create questions, manage assigned subjects,
-        publish examinations and view results.
+        Create examinations, add questions,
+        set answers and manage assigned classes.
       </p>
-      <button onclick="showLogin('teacher')">
+      <button onclick="openLogin('Teacher')">
         Teacher Login
       </button>
     </div>
 
-    <div class="portal-card">
+    <div class="portal">
       <div class="portal-icon">🎓</div>
       <h3>Student Portal</h3>
       <p>
         Register subjects, take examinations
-        and check released results.
+        and view released results.
       </p>
-      <button onclick="showLogin('student')">
+      <button onclick="openLogin('Student')">
         Student Login
       </button>
     </div>
 
   </div>
-</section>
 
-<section class="login-section" id="loginArea" style="display:none">
-  <h2 id="loginTitle">Portal Login</h2>
-  <p>Enter your login details to continue.</p>
+  <section class="login-section" id="loginSection">
 
-  <div class="login-box">
-    <input type="text" placeholder="Username or Student ID">
-    <input type="password" placeholder="Password">
-    <button onclick="alert('Login system will be connected in the next development stage.')">
-      Login
-    </button>
-    <button onclick="hideLogin()" style="background:#64748b">
-      Back to Portals
-    </button>
-  </div>
-</section>
+    <h2 id="loginHeading">Account Login</h2>
+    <p>Enter your assigned login details.</p>
 
-<section class="info-section">
-  <h2>Portal Features</h2>
+    <form id="loginForm">
 
-  <div class="info-grid">
-    <div class="info-card">
-      <h3>Subject Registration</h3>
-      <p>Students can register up to 20 subjects per term.</p>
-    </div>
+      <label for="loginId">
+        Username or Matriculation Number
+      </label>
 
-    <div class="info-card">
-      <h3>Online Examinations</h3>
-      <p>Take computer-based examinations with a timer.</p>
-    </div>
+      <input
+        id="loginId"
+        type="text"
+        placeholder="Enter your login ID"
+        required
+      >
 
-    <div class="info-card">
-      <h3>Automatic Marking</h3>
-      <p>Objective questions are marked automatically.</p>
-    </div>
+      <label for="password">
+        Password
+      </label>
 
-    <div class="info-card">
-      <h3>Result Management</h3>
-      <p>View and manage examination results.</p>
-    </div>
-  </div>
-</section>
+      <input
+        id="password"
+        type="password"
+        placeholder="Enter your password"
+        required
+      >
+
+      <button class="login-button" type="submit">
+        Login to Portal
+      </button>
+
+      <button
+        class="back-button"
+        type="button"
+        onclick="closeLogin()"
+      >
+        Back to Portal Selection
+      </button>
+
+    </form>
+
+  </section>
+
+</main>
 
 <footer>
   © 2026 Dovefield International School<br>
-  CBT Examination Portal · Testing Version
+  CBT Examination Portal
 </footer>
-</body>
+
 <script>
-function showLogin(type) {
-  const titles = {
-    admin: "School Admin Login",
-    teacher: "Teacher Login",
-    student: "Student Login"
-  };
+let selectedRole = "";
 
-  document.getElementById("loginTitle").textContent =
-    titles[type];
+function openLogin(role) {
+  selectedRole = role;
 
-  document.getElementById("loginArea").style.display = "block";
+  document.getElementById("loginHeading").textContent =
+    role + " Login";
 
-  document.getElementById("loginArea").scrollIntoView({
+  document.getElementById("loginSection").style.display =
+    "block";
+
+  document.getElementById("loginSection").scrollIntoView({
     behavior: "smooth"
   });
 }
 
-function hideLogin() {
-  document.getElementById("loginArea").style.display = "none";
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+function closeLogin() {
+  document.getElementById("loginSection").style.display =
+    "none";
 }
+
+document.getElementById("loginForm").addEventListener(
+  "submit",
+  function(event) {
+    event.preventDefault();
+
+    alert(
+      selectedRole +
+      " authentication will be connected in the next development stage."
+    );
+  }
+);
 </script>
 
+</body>
 </html>
