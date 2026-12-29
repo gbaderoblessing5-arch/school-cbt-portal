@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Dovefield International School | CBT Portal</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fc;
+  color: #1d2939;
+}
+
+header {
+  background: #123b70;
+  color: white;
+  padding: 18px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  background: white;
+  color: #123b70;
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo h2 {
+  font-size: 17px;
+}
+
+.logo p {
+  font-size: 11px;
+  margin-top: 4px;
+  color: #d7e7ff;
+}
+
+.hero {
+  background: linear-gradient(135deg, #123b70, #2674c9);
+  color: white;
+  padding: 65px 7%;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.hero p {
+  max-width: 650px;
+  margin: auto;
+  line-height: 1.7;
+  color: #e4efff;
+}
+
+.section {
+  padding: 45px 7%;
+  text-align: center;
+}
+
+.section h2 {
+  color: #123b70;
+  margin-bottom: 12px;
+}
+
+.section-intro {
+  color: #667085;
+  margin-bottom: 30px;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1050px;
+  margin: auto;
+}
+
+.portal-card {
+  background: white;
+  border: 1px solid #dce7f5;
+  border-radius: 16px;
+  padding: 28px 20px;
+  box-shadow: 0 5px 20px rgba(18,59,112,0.06);
+}
+
+.portal-card h3 {
+  color: #123b70;
+  margin: 15px 0 10px;
+}
+
+.portal-card p {
+  color: #667085;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.portal-icon {
+  font-size: 35px;
+}
+
+.portal-card button {
+  margin-top: 20px;
+  background: #1765b5;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.portal-card button:hover {
+  background: #123b70;
+}
+</style>
+</head>
+<style>
+.login-section {
+  background: #eaf2fc;
+  padding: 45px 7%;
+  text-align: center;
+}
+
+.login-section h2 {
+  color: #123b70;
+  margin-bottom: 12px;
+}
+
+.login-section p {
+  color: #667085;
+  margin-bottom: 25px;
+}
+
+.login-box {
+  max-width: 430px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(18,59,112,0.08);
+}
+
+.login-box input,
+.login-box select {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 13px;
+  background: #1765b5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.login-box button:hover {
+  background: #123b70;
+}
+
+.info-section {
+  padding: 40px 7%;
+  text-align: center;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px;
+  max-width: 950px;
+  margin: 25px auto 0;
+}
+
+.info-card {
+  background: white;
+  border: 1px solid #dce7f5;
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.info-card h3 {
+  color: #1765b5;
+  margin-bottom: 10px;
+}
+
+.info-card p {
+  font-size: 14px;
+  color: #667085;
+  line-height: 1.6;
+}
+
+footer {
+  background: #123b70;
+  color: white;
+  text-align: center;
+  padding: 22px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media(max-width:600px) {
+  .hero h1 {
+    font-size: 25px;
+  }
+
+  header {
+    padding: 15px 5%;
+  }
+
+  .section,
+  .login-section,
+  .info-section {
+    padding: 35px 5%;
+  }
+}
+</style>
+
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">D</div>
+    <div>
+      <h2>Dovefield International School</h2>
+      <p>CBT Examination Portal</p>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Welcome to Our CBT Examination Portal</h1>
+  <p>
+    A modern digital examination platform designed to
+    make school examinations, subject registration,
+    assessment and result management easier.
+  </p>
+</section>
+
+<section class="section">
+  <h2>Select Your Portal</h2>
+  <p class="section-intro">
+    Choose the appropriate portal to continue.
+  </p>
+
+  <div class="portal-grid">
+
+    <div class="portal-card">
+      <div class="portal-icon">🏫</div>
+      <h3>School Admin</h3>
+      <p>
+        Manage school information, teachers,
+        students, classes and examinations.
+      </p>
+      <button onclick="showLogin('admin')">
+        Admin Login
+      </button>
+    </div>
+
+    <div class="portal-card">
+      <div class="portal-icon">👨‍🏫</div>
+      <h3>Teacher Portal</h3>
+      <p>
+        Create questions, manage assigned subjects,
+        publish examinations and view results.
+      </p>
+      <button onclick="showLogin('teacher')">
+        Teacher Login
+      </button>
+    </div>
+
+    <div class="portal-card">
+      <div class="portal-icon">🎓</div>
+      <h3>Student Portal</h3>
+      <p>
+        Register subjects, take examinations
+        and check released results.
+      </p>
+      <button onclick="showLogin('student')">
+        Student Login
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<section class="login-section" id="loginArea" style="display:none">
+  <h2 id="loginTitle">Portal Login</h2>
+  <p>Enter your login details to continue.</p>
+
+  <div class="login-box">
+    <input type="text" placeholder="Username or Student ID">
+    <input type="password" placeholder="Password">
+    <button onclick="alert('Login system will be connected in the next development stage.')">
+      Login
+    </button>
+    <button onclick="hideLogin()" style="background:#64748b">
+      Back to Portals
+    </button>
+  </div>
+</section>
+
+<section class="info-section">
+  <h2>Portal Features</h2>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Subject Registration</h3>
+      <p>Students can register up to 20 subjects per term.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Online Examinations</h3>
+      <p>Take computer-based examinations with a timer.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Automatic Marking</h3>
+      <p>Objective questions are marked automatically.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>Result Management</h3>
+      <p>View and manage examination results.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Dovefield International School<br>
+  CBT Examination Portal · Testing Version
+</footer>
+</body>
+<script>
+function showLogin(type) {
+  const titles = {
+    admin: "School Admin Login",
+    teacher: "Teacher Login",
+    student: "Student Login"
+  };
+
+  document.getElementById("loginTitle").textContent =
+    titles[type];
+
+  document.getElementById("loginArea").style.display = "block";
+
+  document.getElementById("loginArea").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function hideLogin() {
+  document.getElementById("loginArea").style.display = "none";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+</script>
+
+</html>
