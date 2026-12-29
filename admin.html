@@ -331,6 +331,72 @@ async function registerTeacher() {
     alert("Unable to register teacher: " + error.message);
   }
       }
+  async function viewTeachers() {
+  try {
+    const { data: teachers, error } = await db
+      .from("profiles")
+      .select("full_name, login_id")
+      .eq("role", "teacher")
+      .order("full_name");
+
+    if (error) throw error;
+
+    const oldList = document.getElementById("teacherListModal");
+    if (oldList) oldList.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "teacherListModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;background:#0009;z-index:20;padding:15px;overflow:auto;";
+
+    const panel = document.createElement("div");
+    panel.style.cssText =
+      "background:white;max-width:650px;margin:30px auto;padding:20px;border-radius:12px;";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Registered Teachers";
+    heading.style.color = "#123c78";
+    panel.appendChild(heading);
+
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.onclick = () => modal.remove();
+    panel.appendChild(close);
+
+    const count = document.createElement("p");
+    count.textContent = "Total teachers: " + teachers.length;
+    panel.appendChild(count);
+
+    if (teachers.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No teachers registered yet.";
+      panel.appendChild(empty);
+    }
+
+    teachers.forEach((teacher, index) => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "padding:13px;margin-top:12px;border:1px solid #dce4ef;border-radius:8px;";
+
+      const name = document.createElement("strong");
+      name.textContent = (index + 1) + ". " + teacher.full_name;
+      card.appendChild(name);
+
+      const details = document.createElement("p");
+      details.textContent = "Teacher ID: " + teacher.login_id;
+      details.style.cssText = "font-size:13px;color:#52627a;";
+      card.appendChild(details);
+
+      panel.appendChild(card);
+    });
+
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to load teachers: " + error.message);
+  }
+  }
 async function loadDashboard(){
  const status = document.getElementById("status");
 
