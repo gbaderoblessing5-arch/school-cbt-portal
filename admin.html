@@ -1994,44 +1994,47 @@ publishBtn.onclick = async () => {
 card.appendChild(publishBtn);
       card.appendChild(publishBtn);
 
-if (exam.is_published) {
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "🔒 Close Examination";
+const actionBtn = document.createElement("button");
 
-  closeBtn.style.cssText = `
-    background:#b42318;
-    color:white;
-    padding:10px 16px;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
-    margin:12px 0 0 8px;
-  `;
+actionBtn.textContent = exam.is_published
+  ? "🔒 Close Examination"
+  : "🔓 Reopen Examination";
 
-  closeBtn.onclick = async () => {
-    if (!confirm("Are you sure you want to close this examination?")) {
-      return;
-    }
+actionBtn.style.cssText = `
+  background:${exam.is_published ? "#b42318" : "#087a43"};
+  color:white;
+  padding:10px 16px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin:12px 0 0 8px;
+`;
 
-    try {
-      const { error } = await db
-        .from("examinations")
-        .update({ is_published: false })
-        .eq("id", exam.id);
+actionBtn.onclick = async () => {
+  const action = exam.is_published ? "close" : "reopen";
 
-      if (error) throw error;
+  if (!confirm(`Are you sure you want to ${action} this examination?`)) {
+    return;
+  }
 
-      alert("Examination closed successfully!");
-      modal.remove();
-      viewExaminations();
+  try {
+    const { error } = await db
+      .from("examinations")
+      .update({ is_published: !exam.is_published })
+      .eq("id", exam.id);
 
-    } catch (error) {
-      alert("Unable to close examination: " + error.message);
-    }
-  };
+    if (error) throw error;
 
-  card.appendChild(closeBtn);
-}
+    alert(`Examination ${action}d successfully!`);
+    modal.remove();
+    viewExaminations();
+
+  } catch (error) {
+    alert(`Unable to ${action} examination: ` + error.message);
+  }
+};
+
+card.appendChild(actionBtn);
 
 panel.appendChild(card);
       panel.appendChild(card);
