@@ -3022,7 +3022,209 @@ async function openSettings() {
     saveButton.disabled = true;
   }
 }
+async function manageTeacherAssignments() {
+  const panel = document.createElement("div");
+  panel.style.cssText = `
+    position:fixed;inset:0;background:#0009;z-index:9999;
+    display:flex;justify-content:center;align-items:center;padding:15px;
+  `;
 
+  const content = document.createElement("div");
+  content.style.cssText = `
+    background:white;padding:22px;border-radius:12px;
+    width:100%;max-width:600px;max-height:85vh;overflow:auto;
+  `;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Teacher Assignments";
+  content.appendChild(heading);
+
+  const teacherSelect = document.createElement("select");
+  teacherSelect.style.cssText = "width:100%;padding:12px;margin:10px 0;";
+
+  const classSelect = document.createElement("select");
+  classSelect.style.cssText = "width:100%;padding:12px;margin:10px 0;";
+
+  const subjectSelect = document.createElement("select");
+  subjectSelect.style.cssText = "width:100%;padding:12px;margin:10px 0;";
+
+  content.append("Select Teacher");
+  content.appendChild(teacherSelect);
+  content.append("Select Class");
+  content.appendChild(classSelect);
+  content.append("Select Subject");
+  content.appendChild(subjectSelect);
+
+  const message = document.createElement("p");
+  content.appendChild(message);
+
+  const saveButton = document.createElement("button");
+  saveButton.textContent = "Save Assignment";
+  content.appendChild(saveButton);
+
+  const listHeading = document.createElement("h3");
+  listHeading.textContent = "Existing Assignments";
+  content.appendChild(listHeading);
+
+  const assignmentList = document.createElement("div");
+  content.appendChild(assignmentList);
+
+  const close = document.createElement("button");
+  close.textContent = "Close";
+  close.style.marginTop = "15px";
+  close.onclick = () => panel.remove();
+  content.appendChild(close);
+
+  panel.appendChild(content);
+  document.body.appendChild(panel);
+
+  try {
+    const { data: teachers, error: teacherError } = await db
+      .from("profiles")
+      .select("id, full_name, login_id")
+      .eq("role", "teacher")
+      .order("full_name");
+
+    if (teacherError) throw teacherError;
+
+    const { data: classes, error: classError } = await db
+      .from("classes")
+      .select("id, class_name")
+      .order("class_name");
+
+    if (classError) throw classError;
+
+    const { data: subjects, error: subjectError } = await db
+      .from("subjects")
+      .select("id, subject_name")
+      .order("subject_name");
+
+    if (subjectError) throw subjectError;
+
+    teacherSelect.add(new Option("Choose Teacher", ""));
+    teachers.forEach(t =>
+      teacherSelect.add(new Option(
+        t.full_name + " (" + t.login_id + ")", t.id
+      ))
+    );
+
+    classSelect.add(new Option("Choose Class", ""));
+    classes.forEach(c =>
+      classSelect.add(new Option(c.class_name, c.id))
+    );
+
+    subjectSelect.add(new Option("Choose Subject", ""));
+    subjects.forEach(s =>
+      subjectSelect.add(new Option(s.subject_name, s.id))
+    );
+
+    async function loadAssignments() {
+      assignmentList.innerHTML = "Loading assignments...";
+
+      let query = db
+        .from("teacher_assignments")
+        .select("id, teacher_id, class_id, subject_id");
+
+      if (teacherSelect.value) {
+        query = query.eq("teacher_id", teacherSelect.value);
+      }
+
+      const { data, error } = await query;
+
+      if (error) throw error;
+
+      assignmentList.innerHTML = "";
+
+      if (!data || data.length === 0) {
+        assignmentList.textContent = "No assignments found.";
+        return;
+      }
+
+      data.forEach(a => {
+        const teacher = teachers.find(t => t.id === a.teacher_id);
+        const cls = classes.find(c => c.id === a.class_id);
+        const subject = subjects.find(s => s.id === a.subject_id);
+
+        const row = document.createElement("div");
+        row.style.cssText =
+          "border:1px solid #ddd;padding:10px;margin:8px 0;border-radius:6px;";
+
+        const details = document.createElement("p");
+        details.textContent =
+          (teacher?.full_name || "Teacher") + " | " +
+          (cls?.class_name || "Class") + " | " +
+          (subject?.subject_name || "Subject");
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.style.background = "#b42318";
+
+        remove.onclick = async () => {
+          if (!confirm("Delete this teacher assignment?")) return;
+
+          const { error: deleteError } = await db
+            .from("teacher_assignments")
+            .delete()
+            .eq("id", a.id);
+
+          if (deleteError) {
+            alert(deleteError.message);
+            return;
+          }
+
+          await loadAssignments();
+        };
+
+        row.append(details, remove);
+        assignmentList.appendChild(row);
+      });
+    }
+
+    teacherSelect.onchange = () => {
+      loadAssignments().catch(e => {
+        message.textContent = e.message;
+      });
+    };
+
+    saveButton.onclick = async () => {
+      const teacherId = teacherSelect.value;
+      const classId = classSelect.value;
+      const subjectId = subjectSelect.value;
+
+      if (!teacherId || !classId || !subjectId) {
+        message.textContent = "Please select a teacher, class and subject.";
+        return;
+      }
+
+      saveButton.disabled = true;
+
+      try {
+        const { error } = await db
+          .from("teacher_assignments")
+          .insert({
+            teacher_id: teacherId,
+            class_id: classId,
+            subject_id: subjectId
+          });
+
+        if (error) throw error;
+
+        message.textContent = "Assignment saved successfully!";
+        await loadAssignments();
+
+      } catch (error) {
+        message.textContent = "Unable to save assignment: " + error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    };
+
+    await loadAssignments();
+
+  } catch (error) {
+    message.textContent = "Unable to load assignments: " + error.message;
+  }
+             }
 </script>
 </body>
 </html>
