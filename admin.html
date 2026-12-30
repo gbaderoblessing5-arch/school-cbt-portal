@@ -2000,14 +2000,162 @@ card.appendChild(questionBtn);
       questionList.textContent = "No questions added yet.";
     } else {
       questions.forEach((question, index) => {
-        const item = document.createElement("p");
-        item.style.cssText =
-          "padding:10px;border-bottom:1px solid #ddd;";
-        item.textContent =
-          (index + 1) + ". " + question.question_text +
-          " (" + question.marks + " marks)";
-        questionList.appendChild(item);
-      });
+  const item = document.createElement("div");
+  item.style.cssText = "padding:12px;border-bottom:1px solid #ddd;";
+
+  const questionText = document.createElement("p");
+  questionText.textContent =
+    (index + 1) + ". " + question.question_text +
+    " (" + question.marks + " marks)";
+  item.appendChild(questionText);
+
+  const editBtn = document.createElement("button");
+  editBtn.textContent = "✏️ Edit";
+  editBtn.style.cssText =
+    "background:#174ea6;color:white;padding:8px 14px;border:0;border-radius:5px;margin-right:8px;";
+
+  editBtn.onclick = async () => {
+    try {
+      const { data: questionData, error: qError } = await db
+        .from("exam_questions")
+        .select("options")
+        .eq("id", question.id)
+        .single();
+
+      if (qError) throw qError;
+
+      const { data: answerData, error: aError } = await db
+        .from("exam_answer_keys")
+        .select("correct_answer")
+        .eq("question_id", question.id)
+        .single();
+
+      if (aError) throw aError;
+
+      const newText = prompt("Edit question:", question.question_text);
+      if (newText === null) return;
+
+      const options = questionData.options || {};
+      const newA = prompt("Edit Option A:", options.A || "");
+      if (newA === null) return;
+      const newB = prompt("Edit Option B:", options.B || "");
+      if (newB === null) return;
+      const newC = prompt("Edit Option C:", options.C || "");
+      if (newC === null) return;
+      const newD = prompt("Edit Option D:", options.D || "");
+      if (newD === null) return;
+
+      const newCorrect = prompt(
+        "Correct answer (A, B, C or D):",
+        answerData.correct_answer
+      );
+      if (newCorrect === null) return;
+
+      const newMarks = prompt("Question marks:", question.marks);
+      if (newMarks === null) return;
+
+      const marks = Number(newMarks);
+      const correct = newCorrect.trim().toUpperCase();
+
+      const usedByOthers = questions.reduce(
+        (sum, q) => sum + Number(q.id === question.id ? 0 : q.marks),
+        0
+      );
+
+      if (
+        !newText.trim() ||
+        !newA.trim() || !newB.trim() ||
+        !newC.trim() || !newD.trim()
+      ) {
+        alert("Please complete all fields.");
+        return;
+      }
+
+      if (!["A", "B", "C", "D"].includes(correct)) {
+        alert("Correct answer must be A, B, C or D.");
+        return;
+      }
+
+      if (
+        !Number.isFinite(marks) ||
+        marks <= 0 ||
+        usedByOthers + marks > Number(totalMarks)
+      ) {
+        alert("Invalid marks or examination total exceeded.");
+        return;
+      }
+
+      const { error: updateError } = await db
+        .from("exam_questions")
+        .update({
+          question_text: newText.trim(),
+          options: {
+            A: newA.trim(),
+            B: newB.trim(),
+            C: newC.trim(),
+            D: newD.trim()
+          },
+          marks: marks
+        })
+        .eq("id", question.id);
+
+      if (updateError) throw updateError;
+
+      const { error: answerUpdateError } = await db
+        .from("exam_answer_keys")
+        .update({ correct_answer: correct })
+        .eq("question_id", question.id);
+
+      if (answerUpdateError) {
+        alert("Question updated, but answer key update failed: " + answerUpdateError.message);
+        return;
+      }
+
+      alert("Question updated successfully.");
+      modal.remove();
+      manageExamQuestions(examId, examTitle, totalMarks);
+
+    } catch (error) {
+      alert("Unable to edit question: " + error.message);
+    }
+  };
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "🗑️ Delete";
+  deleteBtn.style.cssText =
+    "background:#b42318;color:white;padding:8px 14px;border:0;border-radius:5px;";
+
+  deleteBtn.onclick = async () => {
+    if (!confirm("Are you sure you want to delete this question?")) return;
+
+    try {
+      const { error: answerError } = await db
+        .from("exam_answer_keys")
+        .delete()
+        .eq("question_id", question.id);
+
+      if (answerError) throw answerError;
+
+      const { error: questionError } = await db
+        .from("exam_questions")
+        .delete()
+        .eq("id", question.id);
+
+      if (questionError) throw questionError;
+
+      alert("Question deleted successfully.");
+      modal.remove();
+      manageExamQuestions(examId, examTitle, totalMarks);
+
+    } catch (error) {
+      alert("Unable to delete question: " + error.message);
+    }
+  };
+
+  item.appendChild(editBtn);
+  item.appendChild(deleteBtn);
+  questionList.appendChild(item);
+});
     }
 
     panel.appendChild(questionList);
