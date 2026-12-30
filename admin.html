@@ -618,6 +618,146 @@ detailsButton.onclick = async () => {
 };
 
 card.appendChild(detailsButton);
+      const manageSubjectsButton = document.createElement("button");
+manageSubjectsButton.textContent = "Manage Subjects";
+manageSubjectsButton.style.cssText =
+  "margin-top:8px;margin-left:8px;background:#087a43;";
+
+manageSubjectsButton.onclick = async () => {
+  try {
+    const { data: studentInfo, error: studentError } = await db
+      .from("profiles")
+      .select("class_id")
+      .eq("id", student.id)
+      .single();
+
+    if (studentError) throw studentError;
+
+    const { data: term, error: termError } = await db
+      .from("academic_terms")
+      .select("id, session_name, term_name")
+      .eq("is_current", true)
+      .single();
+
+    if (termError) throw termError;
+
+    if (!studentInfo.class_id) {
+      alert("This student has no class assigned.");
+      return;
+    }
+
+    const choice = prompt(
+      "Manage subjects for " + student.full_name +
+      "\nCurrent term: " + term.session_name + " " + term.term_name +
+      "\n\n1. Add Subject\n2. Remove Subject"
+    );
+
+    if (choice === "1") {
+      const { data: subjects, error } = await db
+        .from("subjects")
+        .select("id, subject_name")
+        .eq("class_id", studentInfo.class_id)
+        .order("subject_name");
+
+      if (error) throw error;
+
+      const { data: registered, error: regError } = await db
+        .from("student_subjects")
+        .select("subject_id")
+        .eq("student_id", student.id)
+        .eq("term_id", term.id);
+
+      if (regError) throw regError;
+
+      const registeredIds = registered.map(item => item.subject_id);
+      const available = subjects.filter(
+        subject => !registeredIds.includes(subject.id)
+      );
+
+      if (available.length === 0) {
+        alert("No more available subjects for this student.");
+        return;
+      }
+
+      const list = available.map(
+        (subject, index) => (index + 1) + ". " + subject.subject_name
+      ).join("\n");
+
+      const number = Number(prompt("Choose a subject number:\n\n" + list));
+
+      if (!Number.isInteger(number) || number < 1 || number > available.length) {
+        alert("Invalid subject number.");
+        return;
+      }
+
+      const selected = available[number - 1];
+
+      const { error: insertError } = await db
+        .from("student_subjects")
+        .insert({
+          student_id: student.id,
+          subject_id: selected.id,
+          term_id: term.id
+        });
+
+      if (insertError) throw insertError;
+
+      alert(selected.subject_name + " added successfully.");
+
+    } else if (choice === "2") {
+      const { data: registered, error } = await db
+        .from("student_subjects")
+        .select("subject_id, subjects(subject_name)")
+        .eq("student_id", student.id)
+        .eq("term_id", term.id);
+
+      if (error) throw error;
+
+      if (!registered.length) {
+        alert("This student has no registered subjects to remove.");
+        return;
+      }
+
+      const list = registered.map(
+        (item, index) =>
+          (index + 1) + ". " + item.subjects.subject_name
+      ).join("\n");
+
+      const number = Number(prompt("Choose a subject to remove:\n\n" + list));
+
+      if (!Number.isInteger(number) || number < 1 || number > registered.length) {
+        alert("Invalid subject number.");
+        return;
+      }
+
+      const selected = registered[number - 1];
+
+      if (!confirm("Remove " + selected.subjects.subject_name + "?")) return;
+
+      const { error: deleteError } = await db
+        .from("student_subjects")
+        .delete()
+        .eq("student_id", student.id)
+        .eq("subject_id", selected.subject_id)
+        .eq("term_id", term.id);
+
+      if (deleteError) throw deleteError;
+
+      alert("Subject removed successfully.");
+
+    } else {
+      return;
+    }
+
+    modal.remove();
+    viewStudents();
+
+  } catch (error) {
+    alert("Unable to manage subjects: " + error.message);
+  }
+};
+
+card.appendChild(manageSubjectsButton);
       const assignButton = document.createElement("button");
 assignButton.textContent = "Assign Class & Subject";
 assignButton.style.cssText =
