@@ -1936,6 +1936,240 @@ panel.appendChild(createBtn);
     alert("Unable to load examinations: " + error.message);
   }
 }
+  async function createExamination() {
+  try {
+    const [classesResult, subjectsResult, termsResult] =
+      await Promise.all([
+        db.from("classes").select("id, class_name").order("class_name"),
+        db.from("subjects").select("id, subject_name, class_id").order("subject_name"),
+        db.from("academic_terms").select("id, session_name, term_name").order("session_name")
+      ]);
+
+    if (classesResult.error) throw classesResult.error;
+    if (subjectsResult.error) throw subjectsResult.error;
+    if (termsResult.error) throw termsResult.error;
+
+    const classes = classesResult.data || [];
+    const subjects = subjectsResult.data || [];
+    const terms = termsResult.data || [];
+
+    const modal = document.createElement("div");
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.7);
+      z-index:10000;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:15px;
+      overflow-y:auto;
+    `;
+
+    const panel = document.createElement("div");
+    panel.style.cssText = `
+      background:white;
+      color:#222;
+      width:100%;
+      max-width:550px;
+      padding:20px;
+      border-radius:12px;
+      max-height:90vh;
+      overflow-y:auto;
+    `;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Create New Examination";
+    panel.appendChild(heading);
+
+    function addField(labelText, element) {
+      const label = document.createElement("label");
+      label.textContent = labelText;
+      label.style.cssText = "display:block;margin-top:15px;font-weight:bold;";
+
+      element.style.cssText = `
+        width:100%;
+        padding:11px;
+        margin-top:6px;
+        border:1px solid #ccc;
+        border-radius:6px;
+        box-sizing:border-box;
+      `;
+
+      panel.appendChild(label);
+      panel.appendChild(element);
+    }
+
+    function makeSelect(items, idField, nameField, placeholder) {
+      const select = document.createElement("select");
+
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = placeholder;
+      select.appendChild(first);
+
+      items.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item[idField];
+        option.textContent = item[nameField];
+        select.appendChild(option);
+      });
+
+      return select;
+    }
+
+    const title = document.createElement("input");
+    title.type = "text";
+    title.placeholder = "Enter examination title";
+    addField("Examination Title", title);
+
+    const classSelect = makeSelect(
+      classes, "id", "class_name", "Select Class"
+    );
+    addField("Class", classSelect);
+
+    const subjectSelect = document.createElement("select");
+    addField("Subject", subjectSelect);
+
+    function loadSubjects() {
+      subjectSelect.innerHTML = "";
+
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = "Select Subject";
+      subjectSelect.appendChild(first);
+
+      subjects
+        .filter(subject =>
+          String(subject.class_id) === String(classSelect.value)
+        )
+        .forEach(subject => {
+          const option = document.createElement("option");
+          option.value = subject.id;
+          option.textContent = subject.subject_name;
+          subjectSelect.appendChild(option);
+        });
+    }
+
+    classSelect.addEventListener("change", loadSubjects);
+
+    const termSelect = makeSelect(
+      terms,
+      "id",
+      "id",
+      "Select Academic Term"
+    );
+
+    terms.forEach((term, index) => {
+      termSelect.options[index + 1].textContent =
+        `${term.session_name} - ${term.term_name}`;
+    });
+
+    addField("Academic Session and Term", termSelect);
+
+    const examType = document.createElement("select");
+
+    ["CA", "Mid-Term", "Examination"].forEach(type => {
+      const option = document.createElement("option");
+      option.value = type;
+      option.textContent = type;
+      examType.appendChild(option);
+    });
+
+    addField("Examination Type", examType);
+
+    const duration = document.createElement("input");
+    duration.type = "number";
+    duration.min = "1";
+    duration.placeholder = "e.g. 60";
+    addField("Duration (Minutes)", duration);
+
+    const marks = document.createElement("input");
+    marks.type = "number";
+    marks.min = "1";
+    marks.placeholder = "e.g. 100";
+    addField("Total Marks", marks);
+
+    const saveBtn = document.createElement("button");
+    saveBtn.textContent = "Save Examination";
+    saveBtn.style.cssText = `
+      background:#174ea6;
+      color:white;
+      padding:12px 18px;
+      border:0;
+      border-radius:6px;
+      margin-top:20px;
+      cursor:pointer;
+      width:100%;
+    `;
+
+    saveBtn.onclick = async () => {
+      if (
+        !title.value.trim() ||
+        !classSelect.value ||
+        !subjectSelect.value ||
+        !termSelect.value ||
+        !duration.value ||
+        !marks.value
+      ) {
+        alert("Please complete all examination details.");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      try {
+        const { data: userData, error: userError } =
+          await db.auth.getUser();
+
+        if (userError) throw userError;
+
+        const { error } = await db
+          .from("examinations")
+          .insert({
+            title: title.value.trim(),
+            class_id: classSelect.value,
+            subject_id: subjectSelect.value,
+            term_id: termSelect.value,
+            exam_type: examType.value,
+            duration_minutes: Number(duration.value),
+            total_marks: Number(marks.value),
+            created_by: userData.user.id
+          });
+
+        if (error) throw error;
+
+        alert("Examination created successfully!");
+        modal.remove();
+        await viewExaminations();
+
+      } catch (error) {
+        alert("Unable to save examination: " + error.message);
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Examination";
+      }
+    };
+
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "Cancel";
+    closeBtn.style.cssText = `
+      padding:12px;
+      margin-top:10px;
+      width:100%;
+      cursor:pointer;
+    `;
+    closeBtn.onclick = () => modal.remove();
+
+    panel.appendChild(saveBtn);
+    panel.appendChild(closeBtn);
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to open examination form: " + error.message);
+  }
+}
 </script>
 </body>
 </html>
