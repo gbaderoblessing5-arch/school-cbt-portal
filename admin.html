@@ -654,6 +654,34 @@ item.appendChild(deleteButton);
     alert("Unable to load academic terms: " + error.message);
   }
     }
+  async function addAcademicSession() {
+  try {
+    const sessionName = prompt("Enter academic session (e.g. 2027/2028):");
+
+    if (!sessionName) return;
+
+    const terms = ["First Term", "Second Term", "Third Term"];
+
+    const records = terms.map(term => ({
+      session_name: sessionName.trim(),
+      term_name: term,
+      is_current: false
+    }));
+
+    const { error } = await db
+      .from("academic_terms")
+      .insert(records);
+
+    if (error) throw error;
+
+    alert("Academic session and all three terms created successfully!");
+
+    viewAcademicTerms();
+
+  } catch (error) {
+    alert("Unable to create academic session: " + error.message);
+  }
+  }
 async function viewStudents() {
   try {
     const { data: students, error } = await db
