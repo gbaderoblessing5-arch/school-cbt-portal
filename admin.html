@@ -384,6 +384,70 @@ deleteButton.onclick = async () => {
 };
 
 card.appendChild(deleteButton);
+      const detailsButton = document.createElement("button");
+detailsButton.textContent = "View Details";
+detailsButton.style.cssText =
+  "margin-top:8px;margin-left:8px;background:#123c78;";
+
+detailsButton.onclick = async () => {
+  try {
+    const { data: registrations, error } = await db
+      .from("student_subjects")
+      .select("subjects(subject_name), academic_terms(session_name, term_name)")
+      .eq("student_id", student.id);
+
+    if (error) throw error;
+
+    const details = document.createElement("div");
+    details.style.cssText =
+      "margin-top:12px;padding:12px;background:#f1f5fb;border-radius:8px;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Student Details";
+    details.appendChild(heading);
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Name: " + student.full_name + "\n" +
+      "Matric Number: " + student.login_id + "\n" +
+      "Class: " + (student.classes?.class_name || "Not assigned");
+    info.style.whiteSpace = "pre-line";
+    details.appendChild(info);
+
+    const subjectHeading = document.createElement("strong");
+    subjectHeading.textContent = "Registered Subjects:";
+    details.appendChild(subjectHeading);
+
+    if (!registrations || registrations.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No subjects registered yet.";
+      details.appendChild(empty);
+    } else {
+      registrations.forEach((registration, index) => {
+        const item = document.createElement("p");
+        item.textContent =
+          (index + 1) + ". " +
+          (registration.subjects?.subject_name || "Unknown subject") +
+          " — " +
+          (registration.academic_terms?.session_name || "") +
+          " " +
+          (registration.academic_terms?.term_name || "");
+        details.appendChild(item);
+      });
+    }
+
+    const existing = card.querySelector(".student-details");
+    if (existing) existing.remove();
+
+    details.className = "student-details";
+    card.appendChild(details);
+
+  } catch (error) {
+    alert("Unable to load student details: " + error.message);
+  }
+};
+
+card.appendChild(detailsButton);
 
       panel.appendChild(card);
     });
