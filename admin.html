@@ -383,6 +383,112 @@ item.appendChild(deleteButton);
     alert("Unable to load classes: " + error.message);
   }
       }
+  async function viewSubjects() {
+  try {
+    const { data: subjects, error } = await db
+      .from("subjects")
+      .select("id, subject_name, classes(class_name)")
+      .order("subject_name");
+
+    if (error) throw error;
+
+    const oldModal = document.getElementById("subjectListModal");
+    if (oldModal) oldModal.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "subjectListModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;background:#0009;z-index:20;padding:15px;overflow:auto;";
+
+    const panel = document.createElement("div");
+    panel.style.cssText =
+      "background:white;max-width:650px;margin:30px auto;padding:20px;border-radius:12px;";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "School Subjects";
+    heading.style.color = "#123c78";
+    panel.appendChild(heading);
+
+    const count = document.createElement("p");
+    count.textContent = "Total subjects: " + subjects.length;
+    panel.appendChild(count);
+
+    const addButton = document.createElement("button");
+    addButton.textContent = "Add New Subject";
+    addButton.style.cssText = "background:#087a43;margin-bottom:12px;";
+
+    addButton.onclick = async () => {
+      const subjectName = prompt("Enter the subject name:");
+      if (!subjectName || !subjectName.trim()) return;
+
+      const { data: classes, error: classError } = await db
+        .from("classes")
+        .select("id, class_name")
+        .order("class_name");
+
+      if (classError) {
+        alert("Unable to load classes: " + classError.message);
+        return;
+      }
+
+      const choice = prompt(
+        "Choose the class by number:\n" +
+        classes.map((c, i) => (i + 1) + ". " + c.class_name).join("\n")
+      );
+
+      const index = Number(choice) - 1;
+      if (!choice || !Number.isInteger(index) ||
+          index < 0 || index >= classes.length) {
+        alert("Invalid class selection.");
+        return;
+      }
+
+      const { error } = await db
+        .from("subjects")
+        .insert({
+          subject_name: subjectName.trim(),
+          class_id: classes[index].id
+        });
+
+      if (error) {
+        alert("Unable to add subject: " + error.message);
+        return;
+      }
+
+      alert("Subject added successfully.");
+      modal.remove();
+      viewSubjects();
+    };
+
+    panel.appendChild(addButton);
+
+    subjects.forEach((subject, index) => {
+      const item = document.createElement("div");
+      item.style.cssText =
+        "padding:10px;border-bottom:1px solid #ddd;";
+
+      const name = document.createElement("strong");
+      name.textContent =
+        (index + 1) + ". " + subject.subject_name +
+        " — " + (subject.classes?.class_name || "No class");
+      item.appendChild(name);
+
+      panel.appendChild(item);
+    });
+
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.style.marginTop = "15px";
+    close.onclick = () => modal.remove();
+    panel.appendChild(close);
+
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to load subjects: " + error.message);
+  }
+  }
 async function viewStudents() {
   try {
     const { data: students, error } = await db
