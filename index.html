@@ -4,93 +4,336 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123c78">
+<meta name="theme-color" content="#082d70">
 <title>Dovefield International School | CBT Portal</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243a}
-header{background:#123c78;color:white;padding:22px 15px;text-align:center}
-.logo{font-size:35px}
-header h1{font-size:22px;margin:8px 0}
-header p{margin:5px 0;font-size:14px}
-main{max-width:850px;margin:35px auto;padding:15px}
-.welcome{text-align:center;margin-bottom:25px}
-.welcome h2{color:#123c78}
-.portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.card{background:white;padding:25px 18px;border-radius:12px;text-align:center;box-shadow:0 3px 12px #00000012;border:1px solid #e0e7f1}
-.card h3{color:#123c78}
-.card p{font-size:14px;color:#637087}
-button{background:#123c78;color:white;border:0;border-radius:7px;padding:12px 20px;font-size:15px;cursor:pointer;width:100%}
-button:hover{background:#0b2b59}
-.modal{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:15px;z-index:5}
-.modal-box{background:white;width:100%;max-width:390px;padding:25px;border-radius:12px}
-.modal-box h2{color:#123c78;text-align:center}
-input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd5e2;border-radius:7px;font-size:15px}
-label{font-weight:bold;font-size:14px}
-.close{background:#68778d;margin-top:10px}
-#message{text-align:center;font-size:14px;margin-top:12px;line-height:1.5}
-footer{text-align:center;color:#68778d;font-size:13px;padding:25px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef6ff;
+  color: #09265f;
+}
+
+.school-banner {
+  background: linear-gradient(120deg, #d9efff, #ffffff, #c5e7ff);
+  padding: 25px 15px;
+  border-bottom: 8px solid #0879d5;
+}
+
+.brand {
+  max-width: 1150px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.brand img {
+  width: 180px;
+  max-width: 42%;
+  height: auto;
+  object-fit: contain;
+}
+
+.brand-text h1 {
+  font-size: clamp(25px, 5vw, 48px);
+  margin: 5px 0;
+  font-weight: 900;
+  color: #09265f;
+}
+
+.brand-text p {
+  font-size: clamp(17px, 3vw, 25px);
+  font-style: italic;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.portal-title {
+  text-align: center;
+  padding: 20px 12px 5px;
+}
+
+.portal-title h2 {
+  display: inline-block;
+  background: #092d76;
+  color: white;
+  padding: 13px 35px;
+  border-radius: 40px;
+  font-size: clamp(22px, 4vw, 34px);
+  margin: 0;
+}
+
+.welcome {
+  text-align: center;
+  padding: 10px 15px 25px;
+}
+
+.welcome h2 {
+  font-size: clamp(19px, 3vw, 27px);
+  margin-bottom: 8px;
+}
+
+.welcome p {
+  font-size: 17px;
+  font-style: italic;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 15px;
+}
+
+.portals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px 18px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 5px 18px #003b7825;
+  border: 2px solid #c7e5ff;
+}
+
+.card-icon {
+  font-size: 45px;
+  background: #092d76;
+  color: white;
+  width: 85px;
+  height: 85px;
+  line-height: 85px;
+  border-radius: 50%;
+  margin: auto;
+}
+
+.card h3 {
+  background: #092d76;
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 21px;
+}
+
+.card p {
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 45px;
+}
+
+button {
+  background: #078b35;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 20px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+}
+
+button:hover {
+  background: #056b29;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.contact-bar {
+  margin-top: 35px;
+  background: #08265f;
+  color: white;
+  padding: 20px 12px;
+  text-align: center;
+  line-height: 2;
+  font-size: 14px;
+}
+
+.motto-footer {
+  background: linear-gradient(90deg, #0878d0, #082b76);
+  color: white;
+  text-align: center;
+  padding: 22px 10px;
+  font-size: 20px;
+  font-weight: bold;
+  font-style: italic;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 5;
+}
+
+.modal-box {
+  background: white;
+  width: 100%;
+  max-width: 390px;
+  padding: 25px;
+  border-radius: 15px;
+}
+
+.modal-box h2 {
+  color: #092d76;
+  text-align: center;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccd5e2;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.close {
+  background: #68778d;
+  margin-top: 10px;
+}
+
+#message {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+@media(max-width:600px) {
+  .brand {
+    flex-direction: column;
+  }
+
+  .brand img {
+    width: 145px;
+    max-width: 65%;
+  }
+
+  .school-banner {
+    padding: 18px 10px;
+  }
+
+  .portals {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
+
 <body>
 
-<header>
-<div class="logo">🏫</div>
-<h1>Dovefield International School</h1>
-<p>Computer Based Test Examination Portal</p>
+<header class="school-banner">
+  <div class="brand">
+    <img src="school-logo.jpg"
+         alt="Dovefield International School Official Logo">
+
+    <div class="brand-text">
+      <h1>DOVEFIELD<br>INTERNATIONAL SCHOOL</h1>
+      <p>Raising to the Next Leader</p>
+    </div>
+  </div>
 </header>
 
-<main>
+<div class="portal-title">
+  <h2>CBT Examination Portal</h2>
+</div>
+
 <div class="welcome">
-<h2>Welcome to Our CBT Portal</h2>
-<p>Please select your portal to continue.</p>
+  <h2>Welcome to Dovefield International School CBT Portal</h2>
+  <p>Select your login type to continue</p>
 </div>
 
-<div class="portals">
-<div class="card">
-<h3>Administrator</h3>
-<p>Manage students, teachers, classes, subjects and examinations.</p>
-<button onclick="openLogin('Admin')">Admin Login</button>
-</div>
+<main>
+  <div class="portals">
 
-<div class="card">
-<h3>Teacher</h3>
-<p>Manage examinations, questions and student results.</p>
-<button onclick="openLogin('Teacher')">Teacher Login</button>
-</div>
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h3>Admin Login</h3>
+      <p>Manage the system, students, teachers, examinations and results.</p>
+      <button onclick="openLogin('Admin')">Login</button>
+    </div>
 
-<div class="card">
-<h3>Student</h3>
-<p>Access registered subjects and take examinations.</p>
-<button onclick="openLogin('Student')">Student Login</button>
-</div>
-</div>
+    <div class="card">
+      <div class="card-icon">👨‍🏫</div>
+      <h3>Teacher Login</h3>
+      <p>Create examinations, monitor students and manage your classes.</p>
+      <button onclick="openLogin('Teacher')">Login</button>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🎓</div>
+      <h3>Student Login</h3>
+      <p>Take examinations and check your academic results.</p>
+      <button onclick="openLogin('Student')">Login</button>
+    </div>
+
+  </div>
 </main>
 
+<div class="contact-bar">
+  ✉ dovefield21@gmail.com
+  &nbsp; | &nbsp;
+  ☎ 08039661074 / 09020543867
+  <br>
+  📍 Ifelodun Cooperative Building, Olodo Oroki, Oyo
+</div>
+
+<div class="motto-footer">
+  ...Together, we build a brighter future.
+</div>
+
 <div class="modal" id="loginModal">
-<div class="modal-box">
-<h2 id="loginTitle">Admin Login</h2>
+  <div class="modal-box">
+    <h2 id="loginTitle">Admin Login</h2>
 
-<form id="loginForm">
-<label for="loginId">Login ID</label>
-<input id="loginId" type="text" placeholder="Enter your login ID" required>
+    <form id="loginForm">
+      <label for="loginId">Login ID</label>
+      <input id="loginId" type="text"
+             placeholder="Enter your login ID" required>
 
-<label for="password">Password</label>
-<input id="password" type="password" placeholder="Enter your password" required>
+      <label for="password">Password</label>
+      <input id="password" type="password"
+             placeholder="Enter your password" required>
 
-<button id="loginButton" type="submit">Login</button>
-</form>
+      <button id="loginButton" type="submit">Login</button>
+    </form>
 
-<p id="message"></p>
-<button class="close" onclick="closeLogin()">Back</button>
+    <p id="message"></p>
+    <button class="close" onclick="closeLogin()">Back</button>
+  </div>
 </div>
-</div>
 
-<footer>
-© 2026 Dovefield International School. All rights reserved.
+<footer style="text-align:center;padding:20px;color:#68778d">
+  © 2026 Dovefield International School. All rights reserved.
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://hedvcljtqmndewdybnpy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
@@ -154,8 +397,8 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     }
 
     message.textContent = "Login successful. Opening Admin Dashboard...";
-window.location.href = "admin.html";
-return;
+    window.location.href = "admin.html";
+    return;
 
   } catch (error) {
     message.textContent = error.message || "Login failed. Please check your details.";
