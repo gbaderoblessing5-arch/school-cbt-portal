@@ -315,6 +315,59 @@ panel.appendChild(addButton);
   };
 
   item.appendChild(editButton);
+      const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete";
+deleteButton.style.cssText =
+  "margin-left:8px;background:#c62828;";
+
+deleteButton.onclick = async () => {
+  const { data: students, error: studentError } = await db
+    .from("profiles")
+    .select("id")
+    .eq("class_id", schoolClass.id)
+    .eq("role", "student");
+
+  if (studentError) {
+    alert("Unable to check students: " + studentError.message);
+    return;
+  }
+
+  const { data: subjects, error: subjectError } = await db
+    .from("subjects")
+    .select("id")
+    .eq("class_id", schoolClass.id);
+
+  if (subjectError) {
+    alert("Unable to check subjects: " + subjectError.message);
+    return;
+  }
+
+  if (students.length > 0 || subjects.length > 0) {
+    alert(
+      "This class cannot be deleted because it still has students or subjects assigned to it."
+    );
+    return;
+  }
+
+  if (!confirm("Are you sure you want to delete " +
+      schoolClass.class_name + "?")) return;
+
+  const { error } = await db
+    .from("classes")
+    .delete()
+    .eq("id", schoolClass.id);
+
+  if (error) {
+    alert("Unable to delete class: " + error.message);
+    return;
+  }
+
+  alert("Class deleted successfully.");
+  modal.remove();
+  viewClasses();
+};
+
+item.appendChild(deleteButton);
   panel.appendChild(item);
 });
 
