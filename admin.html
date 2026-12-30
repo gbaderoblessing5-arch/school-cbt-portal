@@ -1910,6 +1910,22 @@ panel.appendChild(createBtn);
       status.style.color = exam.is_published ? "green" : "#b77900";
 
       card.appendChild(status);
+      const questionBtn = document.createElement("button");
+questionBtn.textContent = "📝 Manage Questions";
+questionBtn.style.cssText = `
+  background:#174ea6;
+  color:white;
+  padding:10px 16px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:12px;
+`;
+
+questionBtn.onclick = () =>
+  manageExamQuestions(exam.id, exam.title, exam.total_marks);
+
+card.appendChild(questionBtn);
       panel.appendChild(card);
     });
 
