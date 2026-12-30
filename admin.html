@@ -613,6 +613,11 @@ item.appendChild(deleteButton);
     const heading = document.createElement("h2");
     heading.textContent = "Academic Sessions and Terms";
     panel.appendChild(heading);
+    const addButton = document.createElement("button");
+addButton.textContent = "Add New Academic Session";
+addButton.style.margin = "10px 0";
+addButton.onclick = () => addAcademicSession();
+panel.appendChild(addButton);
 
     if (terms.length === 0) {
       const empty = document.createElement("p");
