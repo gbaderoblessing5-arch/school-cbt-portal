@@ -642,6 +642,38 @@ panel.appendChild(addButton);
         : "Not Current";
       status.style.color = term.is_current ? "green" : "gray";
       item.appendChild(status);
+      if (!term.is_current) {
+  const currentButton = document.createElement("button");
+  currentButton.textContent = "Set as Current Term";
+  currentButton.onclick = async () => {
+    if (!confirm("Make this the current academic term?")) return;
+
+    try {
+      const { error: resetError } = await db
+        .from("academic_terms")
+        .update({ is_current: false })
+        .neq("id", term.id);
+
+      if (resetError) throw resetError;
+
+      const { error: updateError } = await db
+        .from("academic_terms")
+        .update({ is_current: true })
+        .eq("id", term.id);
+
+      if (updateError) throw updateError;
+
+      alert("Current academic term updated successfully!");
+      modal.remove();
+      viewAcademicTerms();
+
+    } catch (error) {
+      alert("Unable to update current term: " + error.message);
+    }
+  };
+
+  item.appendChild(currentButton);
+    }
 
       panel.appendChild(item);
     });
