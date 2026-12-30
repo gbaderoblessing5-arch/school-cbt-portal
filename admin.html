@@ -1789,6 +1789,139 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 loadDashboard();
+  async function viewExaminations() {
+  try {
+    const { data: exams, error } = await db
+      .from("examinations")
+      .select(`
+        id,
+        title,
+        exam_type,
+        duration_minutes,
+        total_marks,
+        is_published,
+        subjects(subject_name),
+        classes(class_name),
+        academic_terms(session_name, term_name)
+      `)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const oldModal = document.getElementById("examListModal");
+    if (oldModal) oldModal.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "examListModal";
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.7);
+      z-index:9999;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:15px;
+      overflow-y:auto;
+    `;
+
+    const panel = document.createElement("div");
+    panel.style.cssText = `
+      background:white;
+      color:#222;
+      width:100%;
+      max-width:750px;
+      max-height:90vh;
+      overflow-y:auto;
+      padding:20px;
+      border-radius:12px;
+    `;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "📝 Examination Management";
+    panel.appendChild(heading);
+
+    const count = document.createElement("p");
+    count.textContent = `Total examinations: ${exams.length}`;
+    panel.appendChild(count);
+
+    if (exams.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No examinations have been created yet.";
+      panel.appendChild(empty);
+    }
+
+    exams.forEach((exam, index) => {
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        border:1px solid #ddd;
+        border-radius:8px;
+        padding:15px;
+        margin:12px 0;
+        background:#f8f9fa;
+      `;
+
+      const title = document.createElement("h3");
+      title.textContent = `${index + 1}. ${exam.title}`;
+      card.appendChild(title);
+
+      const details = document.createElement("p");
+      details.textContent =
+        `Class: ${exam.classes?.class_name || "N/A"} | ` +
+        `Subject: ${exam.subjects?.subject_name || "N/A"}`;
+
+      card.appendChild(details);
+
+      const term = document.createElement("p");
+      term.textContent =
+        `Session: ${exam.academic_terms?.session_name || "N/A"} | ` +
+        `Term: ${exam.academic_terms?.term_name || "N/A"}`;
+
+      card.appendChild(term);
+
+      const info = document.createElement("p");
+      info.textContent =
+        `Type: ${exam.exam_type} | ` +
+        `Duration: ${exam.duration_minutes} minutes | ` +
+        `Total Marks: ${exam.total_marks}`;
+
+      card.appendChild(info);
+
+      const status = document.createElement("strong");
+      status.textContent = exam.is_published
+        ? "Published"
+        : "Not Published";
+
+      status.style.color = exam.is_published ? "green" : "#b77900";
+
+      card.appendChild(status);
+      panel.appendChild(card);
+    });
+
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.style.cssText = `
+      background:#174ea6;
+      color:white;
+      padding:10px 20px;
+      border:0;
+      border-radius:6px;
+      cursor:pointer;
+      margin-top:15px;
+    `;
+
+    close.onclick = () => modal.remove();
+
+    panel.appendChild(close);
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    console.error("Examination error:", error);
+    alert("Unable to load examinations: " + error.message);
+  }
+}
 </script>
 </body>
 </html>
