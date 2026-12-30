@@ -503,6 +503,72 @@ item.appendChild(deleteButton);
   };
 
   item.appendChild(editButton);
+      const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete";
+deleteButton.style.cssText =
+  "margin-left:8px;background:#c62828;";
+
+deleteButton.onclick = async () => {
+  const { data: registrations, error: regError } = await db
+    .from("student_subjects")
+    .select("id")
+    .eq("subject_id", subject.id);
+
+  if (regError) {
+    alert("Unable to check student registrations: " + regError.message);
+    return;
+  }
+
+  const { data: exams, error: examError } = await db
+    .from("examinations")
+    .select("id")
+    .eq("subject_id", subject.id);
+
+  if (examError) {
+    alert("Unable to check examinations: " + examError.message);
+    return;
+  }
+
+  const { data: assignments, error: assignmentError } = await db
+    .from("teacher_assignments")
+    .select("id")
+    .eq("subject_id", subject.id);
+
+  if (assignmentError) {
+    alert("Unable to check teacher assignments: " + assignmentError.message);
+    return;
+  }
+
+  if (
+    registrations.length > 0 ||
+    exams.length > 0 ||
+    assignments.length > 0
+  ) {
+    alert(
+      "This subject cannot be deleted because it has student registrations, examinations or teacher assignments."
+    );
+    return;
+  }
+
+  if (!confirm("Are you sure you want to delete " +
+      subject.subject_name + "?")) return;
+
+  const { error } = await db
+    .from("subjects")
+    .delete()
+    .eq("id", subject.id);
+
+  if (error) {
+    alert("Unable to delete subject: " + error.message);
+    return;
+  }
+
+  alert("Subject deleted successfully.");
+  modal.remove();
+  viewSubjects();
+};
+
+item.appendChild(deleteButton);
   panel.appendChild(item);
 });
 
