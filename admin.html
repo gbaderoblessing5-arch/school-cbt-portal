@@ -2035,6 +2035,24 @@ actionBtn.onclick = async () => {
 };
 
 card.appendChild(actionBtn);
+      const submissionsBtn = document.createElement("button");
+
+submissionsBtn.textContent = "📊 View Submissions";
+
+submissionsBtn.style.cssText = `
+  background:#174ea6;
+  color:white;
+  padding:10px 16px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin:12px 0 0 8px;
+`;
+
+submissionsBtn.onclick = () =>
+  viewExamSubmissions(exam.id, exam.title);
+
+card.appendChild(submissionsBtn);
 
 panel.appendChild(card);
       panel.appendChild(card);
