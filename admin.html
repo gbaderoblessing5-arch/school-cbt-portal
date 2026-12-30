@@ -463,18 +463,48 @@ item.appendChild(deleteButton);
     panel.appendChild(addButton);
 
     subjects.forEach((subject, index) => {
-      const item = document.createElement("div");
-      item.style.cssText =
-        "padding:10px;border-bottom:1px solid #ddd;";
+  const item = document.createElement("div");
+  item.style.cssText =
+    "padding:10px;border-bottom:1px solid #ddd;";
 
-      const name = document.createElement("strong");
-      name.textContent =
-        (index + 1) + ". " + subject.subject_name +
-        " — " + (subject.classes?.class_name || "No class");
-      item.appendChild(name);
+  const name = document.createElement("strong");
+  name.textContent =
+    (index + 1) + ". " + subject.subject_name +
+    " — " + (subject.classes?.class_name || "No class");
 
-      panel.appendChild(item);
-    });
+  item.appendChild(name);
+
+  const editButton = document.createElement("button");
+  editButton.textContent = "Edit";
+  editButton.style.cssText =
+    "margin-left:10px;background:#123c78;";
+
+  editButton.onclick = async () => {
+    const newName = prompt(
+      "Enter the new subject name:",
+      subject.subject_name
+    );
+
+    if (!newName || !newName.trim()) return;
+
+    const { error } = await db
+      .from("subjects")
+      .update({ subject_name: newName.trim() })
+      .eq("id", subject.id);
+
+    if (error) {
+      alert("Unable to edit subject: " + error.message);
+      return;
+    }
+
+    alert("Subject updated successfully.");
+    modal.remove();
+    viewSubjects();
+  };
+
+  item.appendChild(editButton);
+  panel.appendChild(item);
+});
 
     const close = document.createElement("button");
     close.textContent = "Close";
