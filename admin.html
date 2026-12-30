@@ -2896,6 +2896,85 @@ panel.appendChild(card);
     alert("Unable to load results: " + error.message);
   }
           }
+  async function openSettings() {
+  const panel = document.createElement("div");
+  panel.style.cssText = `
+    position:fixed;
+    inset:0;
+    background:#0009;
+    z-index:9999;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+  `;
+
+  const content = document.createElement("div");
+  content.style.cssText = `
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    width:100%;
+    max-width:550px;
+    max-height:85vh;
+    overflow:auto;
+  `;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Portal Settings";
+  content.appendChild(heading);
+
+  const description = document.createElement("p");
+  description.textContent =
+    "Manage the academic session and portal information.";
+  content.appendChild(description);
+
+  const sessionLabel = document.createElement("label");
+  sessionLabel.textContent = "Current Academic Session";
+  content.appendChild(sessionLabel);
+
+  const sessionSelect = document.createElement("select");
+  sessionSelect.style.cssText =
+    "display:block;width:100%;padding:10px;margin:10px 0 18px;";
+
+  content.appendChild(sessionSelect);
+
+  const message = document.createElement("p");
+  content.appendChild(message);
+
+  try {
+    const { data: terms, error } = await db
+      .from("academic_terms")
+      .select("id, session_name, term_name, is_current")
+      .order("session_name", { ascending: false });
+
+    if (error) throw error;
+
+    if (!terms || terms.length === 0) {
+      sessionSelect.add(new Option("No academic sessions found", ""));
+    } else {
+      terms.forEach(term => {
+        const option = new Option(
+          term.session_name + " - " + term.term_name,
+          term.id
+        );
+        option.selected = term.is_current === true;
+        sessionSelect.add(option);
+      });
+    }
+  } catch (error) {
+    message.textContent =
+      "Unable to load sessions: " + error.message;
+  }
+
+  const close = document.createElement("button");
+  close.textContent = "Close";
+  close.onclick = () => panel.remove();
+
+  content.appendChild(close);
+  panel.appendChild(content);
+  document.body.appendChild(panel);
+  }
 </script>
 </body>
 </html>
