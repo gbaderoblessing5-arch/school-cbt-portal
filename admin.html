@@ -448,7 +448,8 @@ detailsButton.onclick = async () => {
 };
 
 card.appendChild(detailsButton);
-SubjectsButton.textContent = "Manage Subjects";
+const manageSubjectsButton = document.createElement("button");
+manageSubjectsButton.textContent = "Manage Subjects";
 manageSubjectsButton.style.cssText =
   "margin-top:8px;margin-left:8px;background:#087a43;";
 
