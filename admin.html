@@ -585,7 +585,8 @@ item.appendChild(deleteButton);
     alert("Unable to load subjects: " + error.message);
   }
   }
-  async function viewAcademicTerms() {
+  
+async function viewAcademicTerms() {
   try {
     const { data: terms, error } = await db
       .from("academic_terms")
@@ -613,11 +614,12 @@ item.appendChild(deleteButton);
     const heading = document.createElement("h2");
     heading.textContent = "Academic Sessions and Terms";
     panel.appendChild(heading);
+
     const addButton = document.createElement("button");
-addButton.textContent = "Add New Academic Session";
-addButton.style.margin = "10px 0";
-addButton.onclick = () => addAcademicSession();
-panel.appendChild(addButton);
+    addButton.textContent = "Add New Academic Session";
+    addButton.style.margin = "10px 0";
+    addButton.onclick = () => addAcademicSession();
+    panel.appendChild(addButton);
 
     if (terms.length === 0) {
       const empty = document.createElement("p");
@@ -633,7 +635,8 @@ panel.appendChild(addButton);
       item.style.borderRadius = "6px";
 
       const name = document.createElement("strong");
-      name.textContent = term.session_name + " - " + term.term_name;
+      name.textContent =
+        term.session_name + " - " + term.term_name;
       item.appendChild(name);
 
       const status = document.createElement("p");
@@ -642,38 +645,134 @@ panel.appendChild(addButton);
         : "Not Current";
       status.style.color = term.is_current ? "green" : "gray";
       item.appendChild(status);
+
+      // EDIT TERM
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit";
+      editButton.style.marginRight = "8px";
+
+      editButton.onclick = async () => {
+        const newSession = prompt(
+          "Enter academic session:",
+          term.session_name
+        );
+
+        if (newSession === null || !newSession.trim()) return;
+
+        const newTerm = prompt(
+          "Enter term name:",
+          term.term_name
+        );
+
+        if (newTerm === null || !newTerm.trim()) return;
+
+        try {
+          const { error } = await db
+            .from("academic_terms")
+            .update({
+              session_name: newSession.trim(),
+              term_name: newTerm.trim()
+            })
+            .eq("id", term.id);
+
+          if (error) throw error;
+
+          alert("Academic term updated successfully!");
+          modal.remove();
+          viewAcademicTerms();
+
+        } catch (error) {
+          alert("Unable to edit term: " + error.message);
+        }
+      };
+
+      item.appendChild(editButton);
+
+      // DELETE SESSION
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete Session";
+      deleteButton.style.background = "#dc2626";
+      deleteButton.style.color = "white";
+
+      deleteButton.onclick = async () => {
+        const sessionTerms = terms.filter(
+          t => t.session_name === term.session_name
+        );
+
+        if (sessionTerms.some(t => t.is_current)) {
+          alert(
+            "You cannot delete the current academic session."
+          );
+          return;
+        }
+
+        const confirmed = confirm(
+          "Delete academic session " +
+          term.session_name +
+          " and all its terms? This cannot be undone."
+        );
+
+        if (!confirmed) return;
+
+        try {
+          const termIds = sessionTerms.map(t => t.id);
+
+          const { error } = await db
+            .from("academic_terms")
+            .delete()
+            .in("id", termIds);
+
+          if (error) throw error;
+
+          alert("Academic session deleted successfully!");
+          modal.remove();
+          viewAcademicTerms();
+
+        } catch (error) {
+          alert(
+            "Session cannot be deleted because records may be linked to it: " +
+            error.message
+          );
+        }
+      };
+
+      item.appendChild(deleteButton);
+
+      // SET CURRENT TERM
       if (!term.is_current) {
-  const currentButton = document.createElement("button");
-  currentButton.textContent = "Set as Current Term";
-  currentButton.onclick = async () => {
-    if (!confirm("Make this the current academic term?")) return;
+        const currentButton = document.createElement("button");
+        currentButton.textContent = "Set as Current Term";
+        currentButton.style.marginLeft = "8px";
 
-    try {
-      const { error: resetError } = await db
-        .from("academic_terms")
-        .update({ is_current: false })
-        .neq("id", term.id);
+        currentButton.onclick = async () => {
+          if (!confirm("Make this the current academic term?")) return;
 
-      if (resetError) throw resetError;
+          try {
+            const { error: resetError } = await db
+              .from("academic_terms")
+              .update({ is_current: false })
+              .neq("id", term.id);
 
-      const { error: updateError } = await db
-        .from("academic_terms")
-        .update({ is_current: true })
-        .eq("id", term.id);
+            if (resetError) throw resetError;
 
-      if (updateError) throw updateError;
+            const { error: updateError } = await db
+              .from("academic_terms")
+              .update({ is_current: true })
+              .eq("id", term.id);
 
-      alert("Current academic term updated successfully!");
-      modal.remove();
-      viewAcademicTerms();
+            if (updateError) throw updateError;
 
-    } catch (error) {
-      alert("Unable to update current term: " + error.message);
-    }
-  };
+            alert("Current academic term updated successfully!");
+            modal.remove();
+            viewAcademicTerms();
 
-  item.appendChild(currentButton);
-    }
+          } catch (error) {
+            alert("Unable to update current term: " + error.message);
+          }
+        };
+
+        item.appendChild(currentButton);
+      }
 
       panel.appendChild(item);
     });
@@ -690,7 +789,8 @@ panel.appendChild(addButton);
   } catch (error) {
     alert("Unable to load academic terms: " + error.message);
   }
-    }
+}
+
   async function addAcademicSession() {
   try {
     const sessionName = prompt("Enter academic session (e.g. 2027/2028):");
