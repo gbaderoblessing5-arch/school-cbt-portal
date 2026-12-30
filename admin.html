@@ -251,6 +251,30 @@ async function viewClasses() {
     const count = document.createElement("p");
     count.textContent = "Total classes: " + classes.length;
     panel.appendChild(count);
+    const addButton = document.createElement("button");
+addButton.textContent = "Add New Class";
+addButton.style.cssText = "margin-top:10px;background:#087a43;";
+
+addButton.onclick = async () => {
+  const className = prompt("Enter the new class name:");
+
+  if (!className || !className.trim()) return;
+
+  const { error } = await db
+    .from("classes")
+    .insert({ class_name: className.trim() });
+
+  if (error) {
+    alert("Unable to add class: " + error.message);
+    return;
+  }
+
+  alert("New class added successfully.");
+  modal.remove();
+  viewClasses();
+};
+
+panel.appendChild(addButton);
 
     classes.forEach((schoolClass, index) => {
       const item = document.createElement("p");
