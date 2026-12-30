@@ -585,6 +585,75 @@ item.appendChild(deleteButton);
     alert("Unable to load subjects: " + error.message);
   }
   }
+  async function viewAcademicTerms() {
+  try {
+    const { data: terms, error } = await db
+      .from("academic_terms")
+      .select("id, session_name, term_name, is_current")
+      .order("session_name")
+      .order("term_name");
+
+    if (error) throw error;
+
+    const modal = document.createElement("div");
+    modal.style.position = "fixed";
+    modal.style.inset = "0";
+    modal.style.background = "rgba(0,0,0,0.6)";
+    modal.style.zIndex = "1000";
+    modal.style.overflowY = "auto";
+    modal.style.padding = "20px";
+
+    const panel = document.createElement("div");
+    panel.style.background = "white";
+    panel.style.padding = "20px";
+    panel.style.borderRadius = "10px";
+    panel.style.maxWidth = "600px";
+    panel.style.margin = "30px auto";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Academic Sessions and Terms";
+    panel.appendChild(heading);
+
+    if (terms.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No academic terms found.";
+      panel.appendChild(empty);
+    }
+
+    terms.forEach(term => {
+      const item = document.createElement("div");
+      item.style.padding = "12px";
+      item.style.marginBottom = "10px";
+      item.style.border = "1px solid #ddd";
+      item.style.borderRadius = "6px";
+
+      const name = document.createElement("strong");
+      name.textContent = term.session_name + " - " + term.term_name;
+      item.appendChild(name);
+
+      const status = document.createElement("p");
+      status.textContent = term.is_current
+        ? "Current Academic Term"
+        : "Not Current";
+      status.style.color = term.is_current ? "green" : "gray";
+      item.appendChild(status);
+
+      panel.appendChild(item);
+    });
+
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.style.marginTop = "15px";
+    close.onclick = () => modal.remove();
+    panel.appendChild(close);
+
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to load academic terms: " + error.message);
+  }
+    }
 async function viewStudents() {
   try {
     const { data: students, error } = await db
