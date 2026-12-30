@@ -1992,6 +1992,48 @@ publishBtn.onclick = async () => {
 };
 
 card.appendChild(publishBtn);
+      card.appendChild(publishBtn);
+
+if (exam.is_published) {
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "🔒 Close Examination";
+
+  closeBtn.style.cssText = `
+    background:#b42318;
+    color:white;
+    padding:10px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin:12px 0 0 8px;
+  `;
+
+  closeBtn.onclick = async () => {
+    if (!confirm("Are you sure you want to close this examination?")) {
+      return;
+    }
+
+    try {
+      const { error } = await db
+        .from("examinations")
+        .update({ is_published: false })
+        .eq("id", exam.id);
+
+      if (error) throw error;
+
+      alert("Examination closed successfully!");
+      modal.remove();
+      viewExaminations();
+
+    } catch (error) {
+      alert("Unable to close examination: " + error.message);
+    }
+  };
+
+  card.appendChild(closeBtn);
+}
+
+panel.appendChild(card);
       panel.appendChild(card);
     });
 
