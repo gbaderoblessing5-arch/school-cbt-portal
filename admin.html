@@ -222,7 +222,57 @@ async function comingSoon(section) {
   }
 }
 
+async function viewClasses() {
+  try {
+    const { data: classes, error } = await db
+      .from("classes")
+      .select("id, class_name")
+      .order("class_name");
 
+    if (error) throw error;
+
+    const oldModal = document.getElementById("classListModal");
+    if (oldModal) oldModal.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "classListModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;background:#0009;z-index:20;padding:15px;overflow:auto;";
+
+    const panel = document.createElement("div");
+    panel.style.cssText =
+      "background:white;max-width:600px;margin:30px auto;padding:20px;border-radius:12px;";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "School Classes";
+    heading.style.color = "#123c78";
+    panel.appendChild(heading);
+
+    const count = document.createElement("p");
+    count.textContent = "Total classes: " + classes.length;
+    panel.appendChild(count);
+
+    classes.forEach((schoolClass, index) => {
+      const item = document.createElement("p");
+      item.textContent =
+        (index + 1) + ". " + schoolClass.class_name;
+      item.style.cssText =
+        "padding:10px;border-bottom:1px solid #ddd;";
+      panel.appendChild(item);
+    });
+
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.onclick = () => modal.remove();
+    panel.appendChild(close);
+
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to load classes: " + error.message);
+  }
+      }
 async function viewStudents() {
   try {
     const { data: students, error } = await db
