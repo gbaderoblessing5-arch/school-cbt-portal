@@ -2081,6 +2081,146 @@ panel.appendChild(card);
     alert("Unable to load examinations: " + error.message);
   }
 }
+  async function viewExamSubmissions(examId, examTitle) {
+  const modal = document.createElement("div");
+
+  modal.style.cssText = `
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.65);
+    z-index:9999;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+    overflow-y:auto;
+  `;
+
+  const panel = document.createElement("div");
+
+  panel.style.cssText = `
+    background:white;
+    color:#222;
+    width:100%;
+    max-width:750px;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:20px;
+    border-radius:10px;
+  `;
+
+  const heading = document.createElement("h2");
+  heading.textContent = "📊 Student Submissions";
+  panel.appendChild(heading);
+
+  const examHeading = document.createElement("p");
+  examHeading.textContent = "Examination: " + examTitle;
+  panel.appendChild(examHeading);
+
+  const loading = document.createElement("p");
+  loading.textContent = "Loading student submissions...";
+  panel.appendChild(loading);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "Close";
+  closeBtn.style.cssText = `
+    background:#174ea6;
+    color:white;
+    padding:10px 18px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:15px;
+  `;
+  closeBtn.onclick = () => modal.remove();
+
+  panel.appendChild(closeBtn);
+  modal.appendChild(panel);
+  document.body.appendChild(modal);
+
+  try {
+    const { data: submissions, error } = await db
+      .from("exam_submissions")
+      .select("id, student_id, score, submitted_at, status")
+      .eq("exam_id", examId)
+      .order("submitted_at", { ascending: false });
+
+    if (error) throw error;
+
+    loading.remove();
+
+    const count = document.createElement("p");
+    count.textContent =
+      "Total submissions: " + submissions.length;
+    panel.insertBefore(count, closeBtn);
+
+    if (submissions.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No student submissions yet.";
+      panel.insertBefore(empty, closeBtn);
+      return;
+    }
+
+    const studentIds = [
+      ...new Set(submissions.map(item => item.student_id))
+    ];
+
+    const { data: students, error: studentError } = await db
+      .from("profiles")
+      .select("id, full_name, login_id")
+      .in("id", studentIds);
+
+    if (studentError) throw studentError;
+
+    const studentMap = {};
+    students.forEach(student => {
+      studentMap[student.id] = student;
+    });
+
+    submissions.forEach((submission, index) => {
+      const student = studentMap[submission.student_id];
+
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        border:1px solid #ddd;
+        border-radius:8px;
+        padding:14px;
+        margin:12px 0;
+        background:#f8faff;
+      `;
+
+      const name = document.createElement("h3");
+      name.textContent =
+        (index + 1) + ". " +
+        (student?.full_name || "Unknown Student");
+
+      const login = document.createElement("p");
+      login.textContent =
+        "Login ID: " + (student?.login_id || "Not available");
+
+      const score = document.createElement("p");
+      score.textContent = "Score: " + submission.score;
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + submission.status;
+
+      const date = document.createElement("p");
+      date.textContent =
+        "Submitted: " +
+        (submission.submitted_at
+          ? new Date(submission.submitted_at).toLocaleString()
+          : "Not available");
+
+      card.append(name, login, score, status, date);
+      panel.insertBefore(card, closeBtn);
+    });
+
+  } catch (error) {
+    loading.textContent =
+      "Unable to load submissions: " + error.message;
+  }
+  }
   async function manageExamQuestions(examId, examTitle, totalMarks) {
   try {
     const { data: questions, error } = await db
