@@ -277,13 +277,46 @@ addButton.onclick = async () => {
 panel.appendChild(addButton);
 
     classes.forEach((schoolClass, index) => {
-      const item = document.createElement("p");
-      item.textContent =
-        (index + 1) + ". " + schoolClass.class_name;
-      item.style.cssText =
-        "padding:10px;border-bottom:1px solid #ddd;";
-      panel.appendChild(item);
-    });
+  const item = document.createElement("div");
+  item.style.cssText =
+    "padding:10px;border-bottom:1px solid #ddd;";
+
+  const name = document.createElement("strong");
+  name.textContent =
+    (index + 1) + ". " + schoolClass.class_name;
+  item.appendChild(name);
+
+  const editButton = document.createElement("button");
+  editButton.textContent = "Edit";
+  editButton.style.cssText =
+    "margin-left:12px;background:#123c78;";
+
+  editButton.onclick = async () => {
+    const newName = prompt(
+      "Enter the new class name:",
+      schoolClass.class_name
+    );
+
+    if (!newName || !newName.trim()) return;
+
+    const { error } = await db
+      .from("classes")
+      .update({ class_name: newName.trim() })
+      .eq("id", schoolClass.id);
+
+    if (error) {
+      alert("Unable to edit class: " + error.message);
+      return;
+    }
+
+    alert("Class updated successfully.");
+    modal.remove();
+    viewClasses();
+  };
+
+  item.appendChild(editButton);
+  panel.appendChild(item);
+});
 
     const close = document.createElement("button");
     close.textContent = "Close";
