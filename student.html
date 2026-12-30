@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | Dovefield International School</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#243247}
+header{background:#123c78;color:white;padding:22px}
+header h2{margin:0 0 6px}
+header p{margin:0}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0000000c}
+h3{color:#123c78;margin-top:0}
+button{background:#123c78;color:white;border:0;padding:11px 17px;border-radius:6px;cursor:pointer}
+button:hover{background:#0b2b59}
+#message{padding:10px;color:#123c78}
+footer{text-align:center;color:#68778b;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Dovefield International School</h2>
+<p>Student Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Welcome, Student</h3>
+<p id="studentName">Loading student information...</p>
+<p id="studentId"></p>
+<p id="studentClass"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h3>My Examinations</h3>
+<p id="examMessage">Loading available examinations...</p>
+<div id="examinationList"></div>
+</div>
+
+<div class="card">
+<h3>My Results</h3>
+<p id="resultMessage">Results will appear here when published by the school.</p>
+</div>
+
+<div id="message"></div>
+
+</div>
+
+<footer>
+Dovefield International School<br>
+Raising to the Next Leader.
+</footer>
+
+<script>
+const SUPABASE_URL = "https://hedvcljtqmndewdybnpy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadStudentDashboard() {
+  try {
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
+
+    if (userError || !userData.user) {
+      window.location.replace("index.html");
+      return;
+    }
+
+    const { data: student, error: profileError } = await db
+      .from("profiles")
+      .select("id, full_name, login_id, role, class_id, classes(class_name)")
+      .eq("id", userData.user.id)
+      .eq("role", "student")
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!student) {
+      await db.auth.signOut();
+      window.location.replace("index.html");
+      return;
+    }
+
+    document.getElementById("studentName").textContent =
+      "Name: " + student.full_name;
+
+    document.getElementById("studentId").textContent =
+      "Matriculation Number: " + student.login_id;
+
+    document.getElementById("studentClass").textContent =
+      "Class: " + (student.classes?.class_name || "Not assigned");
+
+    await loadExaminations(student);
+
+  } catch (error) {
+    document.getElementById("message").textContent =
+      "Unable to load dashboard: " + error.message;
+  }
+}
+
+async function loadExaminations(student) {
+  const message = document.getElementById("examMessage");
+  const list = document.getElementById("examinationList");
+
+  try {
+    const { data: exams, error } = await db
+      .from("examinations")
+      .select("id, title, exam_type, duration_minutes, total_marks, is_published, subjects(subject_name), academic_terms(session_name, term_name)")
+      .eq("class_id", student.class_id)
+      .eq("is_published", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!exams || exams.length === 0) {
+      message.textContent = "There are no published examinations for your class.";
+      return;
+    }
+
+    message.textContent = "Published examinations: " + exams.length;
+
+    exams.forEach((exam, index) => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "border:1px solid #dce4ef;padding:14px;border-radius:8px;margin:12px 0;";
+
+      const title = document.createElement("strong");
+      title.textContent = (index + 1) + ". " + exam.title;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Subject: " + (exam.subjects?.subject_name || "Not available") +
+        " | Type: " + exam.exam_type +
+        " | Duration: " + exam.duration_minutes + " minutes" +
+        " | Total Marks: " + exam.total_marks;
+
+      const term = document.createElement("p");
+      term.textContent =
+        "Session: " + (exam.academic_terms?.session_name || "") +
+        " | Term: " + (exam.academic_terms?.term_name || "");
+
+      card.append(title, details, term);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    message.textContent = "Unable to load examinations: " + error.message;
+  }
+}
+
+async function logout() {
+  if (!confirm("Are you sure you want to log out?")) return;
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("Unable to log out: " + error.message);
+    return;
+  }
+
+  window.location.replace("index.html");
+}
+
+loadStudentDashboard();
+</script>
+
+</body>
+</html>
