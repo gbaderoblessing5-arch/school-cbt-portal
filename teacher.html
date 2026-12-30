@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard | Dovefield International School</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#243247}
+header{background:#123c78;color:white;padding:22px}
+header h2{margin:0 0 6px}
+header p{margin:0}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0000000c}
+h3{color:#123c78;margin-top:0}
+button{background:#123c78;color:white;border:0;padding:11px 17px;border-radius:6px;cursor:pointer}
+button:hover{background:#0b2b59}
+.assignment{border:1px solid #dce4ef;padding:13px;border-radius:8px;margin:10px 0}
+#message{padding:10px;color:#123c78}
+footer{text-align:center;color:#68778b;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Dovefield International School</h2>
+<p>Teacher Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Welcome, Teacher</h3>
+<p id="teacherName">Loading teacher information...</p>
+<p id="teacherId"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h3>My Assigned Classes and Subjects</h3>
+<div id="assignments">Loading assignments...</div>
+</div>
+
+<div id="message"></div>
+
+</div>
+
+<footer>
+Dovefield International School<br>
+Raising to the Next Leader.
+</footer>
+
+<script>
+const SUPABASE_URL = "https://hedvcljtqmndewdybnpy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadTeacherDashboard() {
+  try {
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
+
+    if (userError || !userData.user) {
+      window.location.replace("index.html");
+      return;
+    }
+
+    const { data: teacher, error: profileError } = await db
+      .from("profiles")
+      .select("id, full_name, login_id, role")
+      .eq("id", userData.user.id)
+      .eq("role", "teacher")
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!teacher) {
+      await db.auth.signOut();
+      window.location.replace("index.html");
+      return;
+    }
+
+    document.getElementById("teacherName").textContent =
+      "Name: " + teacher.full_name;
+
+    document.getElementById("teacherId").textContent =
+      "Teacher ID: " + teacher.login_id;
+
+    const { data: assignments, error } = await db
+      .from("teacher_assignments")
+      .select("id, classes(class_name), subjects(subject_name)")
+      .eq("teacher_id", teacher.id);
+
+    if (error) throw error;
+
+    const container = document.getElementById("assignments");
+    container.innerHTML = "";
+
+    if (!assignments || assignments.length === 0) {
+      container.textContent =
+        "No classes or subjects have been assigned to you yet.";
+      return;
+    }
+
+    assignments.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "assignment";
+
+      const className = item.classes?.class_name || "Not available";
+      const subjectName = item.subjects?.subject_name || "Not available";
+
+      const heading = document.createElement("strong");
+      heading.textContent = "Assignment " + (index + 1);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Class: " + className +
+        " | Subject: " + subjectName;
+
+      card.append(heading, details);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    document.getElementById("message").textContent =
+      "Unable to load dashboard: " + error.message;
+  }
+}
+
+async function logout() {
+  if (!confirm("Are you sure you want to log out?")) return;
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("Unable to log out: " + error.message);
+    return;
+  }
+
+  window.location.replace("index.html");
+}
+
+loadTeacherDashboard();
+</script>
+
+</body>
+</html>
