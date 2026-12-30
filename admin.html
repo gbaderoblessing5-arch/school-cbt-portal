@@ -2810,6 +2810,91 @@ panel.appendChild(card);
     alert("Unable to open examination form: " + error.message);
   }
 }
+  async function viewResults() {
+  try {
+    const { data: exams, error } = await db
+      .from("examinations")
+      .select("id, title, total_marks, exam_type")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const modal = document.createElement("div");
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      background:#0009;
+      z-index:9999;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:15px;
+    `;
+
+    const panel = document.createElement("div");
+    panel.style.cssText = `
+      background:white;
+      padding:22px;
+      border-radius:12px;
+      width:100%;
+      max-width:650px;
+      max-height:85vh;
+      overflow:auto;
+    `;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Results Management";
+    panel.appendChild(heading);
+
+    if (!exams || exams.length === 0) {
+      panel.appendChild(document.createTextNode(
+        "No examinations available yet."
+      ));
+    } else {
+      for (const exam of exams) {
+        const { count, error: countError } = await db
+          .from("exam_submissions")
+          .select("id", { count: "exact", head: true })
+          .eq("exam_id", exam.id);
+
+        if (countError) throw countError;
+
+        const card = document.createElement("div");
+        card.style.cssText =
+          "border:1px solid #ddd;padding:14px;border-radius:8px;margin:12px 0;";
+
+        const title = document.createElement("strong");
+        title.textContent = exam.title;
+
+        const details = document.createElement("p");
+        details.textContent =
+          "Type: " + exam.exam_type +
+          " | Total Marks: " + exam.total_marks +
+          " | Submissions: " + (count || 0);
+
+        const button = document.createElement("button");
+        button.textContent = "View Student Results";
+        button.onclick = () =>
+          viewExamSubmissions(exam.id, exam.title);
+
+        card.append(title, details, button);
+        panel.appendChild(card);
+      }
+    }
+
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.style.marginTop = "15px";
+    close.onclick = () => modal.remove();
+
+    panel.appendChild(close);
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to load results: " + error.message);
+  }
+          }
 </script>
 </body>
 </html>
