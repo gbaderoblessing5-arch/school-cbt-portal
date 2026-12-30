@@ -424,7 +424,8 @@ if (error) throw error;
     details.appendChild(info);
 
     const subjectHeading = document.createElement("strong");
-    subjectHeading.textContent = "Registered Subjects:";
+    subjectHeading.textContent =
+  "Registered Subjects (" + registrations.length + "/20):";
     details.appendChild(subjectHeading);
 
     if (!registrations || registrations.length === 0) {
