@@ -1936,6 +1936,212 @@ panel.appendChild(createBtn);
     alert("Unable to load examinations: " + error.message);
   }
 }
+  async function manageExamQuestions(examId, examTitle, totalMarks) {
+  try {
+    const { data: questions, error } = await db
+      .from("exam_questions")
+      .select("id, question_text, marks, question_order")
+      .eq("exam_id", examId)
+      .order("question_order");
+
+    if (error) throw error;
+
+    const oldModal = document.getElementById("examQuestionsModal");
+    if (oldModal) oldModal.remove();
+
+    const modal = document.createElement("div");
+    modal.id = "examQuestionsModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;background:#0009;z-index:10001;padding:15px;overflow:auto;";
+
+    const panel = document.createElement("div");
+    panel.style.cssText =
+      "background:white;max-width:650px;margin:20px auto;padding:20px;border-radius:12px;";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Manage Questions";
+    heading.style.color = "#123c78";
+    panel.appendChild(heading);
+
+    const examName = document.createElement("p");
+    examName.textContent = "Examination: " + examTitle;
+    panel.appendChild(examName);
+
+    const marksUsed = questions.reduce(
+      (sum, question) => sum + Number(question.marks), 0
+    );
+
+    const summary = document.createElement("p");
+    summary.textContent =
+      "Questions: " + questions.length +
+      " | Marks assigned: " + marksUsed +
+      " / " + totalMarks;
+    panel.appendChild(summary);
+
+    const questionList = document.createElement("div");
+
+    if (questions.length === 0) {
+      questionList.textContent = "No questions added yet.";
+    } else {
+      questions.forEach((question, index) => {
+        const item = document.createElement("p");
+        item.style.cssText =
+          "padding:10px;border-bottom:1px solid #ddd;";
+        item.textContent =
+          (index + 1) + ". " + question.question_text +
+          " (" + question.marks + " marks)";
+        questionList.appendChild(item);
+      });
+    }
+
+    panel.appendChild(questionList);
+
+    const formHeading = document.createElement("h3");
+    formHeading.textContent = "Add New Multiple-Choice Question";
+    formHeading.style.color = "#123c78";
+    panel.appendChild(formHeading);
+
+    function addField(labelText, placeholder, type = "text") {
+      const label = document.createElement("label");
+      label.textContent = labelText;
+      label.style.cssText = "display:block;margin-top:12px;font-weight:bold;";
+
+      const input = document.createElement("input");
+      input.type = type;
+      input.placeholder = placeholder;
+      input.style.cssText =
+        "width:100%;padding:12px;margin-top:5px;border:1px solid #ccc;border-radius:6px;";
+
+      panel.appendChild(label);
+      panel.appendChild(input);
+      return input;
+    }
+
+    const questionInput = addField(
+      "Question",
+      "Enter the examination question"
+    );
+
+    const optionA = addField("Option A", "Enter option A");
+    const optionB = addField("Option B", "Enter option B");
+    const optionC = addField("Option C", "Enter option C");
+    const optionD = addField("Option D", "Enter option D");
+
+    const correctLabel = document.createElement("label");
+    correctLabel.textContent = "Correct Answer";
+    correctLabel.style.cssText =
+      "display:block;margin-top:12px;font-weight:bold;";
+    panel.appendChild(correctLabel);
+
+    const correctSelect = document.createElement("select");
+    correctSelect.style.cssText =
+      "width:100%;padding:12px;margin-top:5px;border:1px solid #ccc;border-radius:6px;";
+
+    ["A", "B", "C", "D"].forEach(letter => {
+      const option = document.createElement("option");
+      option.value = letter;
+      option.textContent = "Option " + letter;
+      correctSelect.appendChild(option);
+    });
+
+    panel.appendChild(correctSelect);
+
+    const marksInput = addField("Question Marks", "e.g. 5", "number");
+    marksInput.min = "1";
+    marksInput.step = "0.5";
+
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "Save Question";
+    saveButton.style.cssText =
+      "width:100%;margin-top:18px;background:#087a43;";
+
+    saveButton.onclick = async () => {
+      const questionText = questionInput.value.trim();
+      const options = {
+        A: optionA.value.trim(),
+        B: optionB.value.trim(),
+        C: optionC.value.trim(),
+        D: optionD.value.trim()
+      };
+      const marks = Number(marksInput.value);
+
+      if (!questionText || Object.values(options).some(value => !value)) {
+        alert("Please enter the question and all four options.");
+        return;
+      }
+
+      if (!Number.isFinite(marks) || marks <= 0) {
+        alert("Enter valid question marks.");
+        return;
+      }
+
+      if (marksUsed + marks > Number(totalMarks)) {
+        alert("These marks exceed the examination total marks.");
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+
+      try {
+        const { data: savedQuestion, error: questionError } = await db
+          .from("exam_questions")
+          .insert({
+            exam_id: examId,
+            question_text: questionText,
+            question_type: "multiple_choice",
+            options: options,
+            marks: marks,
+            question_order: questions.length + 1
+          })
+          .select("id")
+          .single();
+
+        if (questionError) throw questionError;
+
+        const { error: answerError } = await db
+          .from("exam_answer_keys")
+          .insert({
+            question_id: savedQuestion.id,
+            correct_answer: correctSelect.value
+          });
+
+        if (answerError) {
+          await db
+            .from("exam_questions")
+            .delete()
+            .eq("id", savedQuestion.id);
+
+          throw answerError;
+        }
+
+        alert("Question and answer key saved successfully.");
+        modal.remove();
+        manageExamQuestions(examId, examTitle, totalMarks);
+
+      } catch (error) {
+        alert("Unable to save question: " + error.message);
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Question";
+      }
+    };
+
+    panel.appendChild(saveButton);
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Close";
+    closeButton.style.cssText =
+      "width:100%;margin-top:10px;background:#123c78;";
+    closeButton.onclick = () => modal.remove();
+    panel.appendChild(closeButton);
+
+    modal.appendChild(panel);
+    document.body.appendChild(modal);
+
+  } catch (error) {
+    alert("Unable to manage questions: " + error.message);
+  }
+}
   async function createExamination() {
   try {
     const [classesResult, subjectsResult, termsResult] =
