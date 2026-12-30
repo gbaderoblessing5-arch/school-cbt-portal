@@ -391,12 +391,21 @@ detailsButton.style.cssText =
 
 detailsButton.onclick = async () => {
   try {
-    const { data: registrations, error } = await db
-      .from("student_subjects")
-      .select("subjects(subject_name), academic_terms(session_name, term_name)")
-      .eq("student_id", student.id);
+    const { data: currentTerm, error: termError } = await db
+  .from("academic_terms")
+  .select("id")
+  .eq("is_current", true)
+  .single();
 
-    if (error) throw error;
+if (termError) throw termError;
+
+const { data: registrations, error } = await db
+  .from("student_subjects")
+  .select("subjects(subject_name), academic_terms(session_name, term_name)")
+  .eq("student_id", student.id)
+  .eq("term_id", currentTerm.id);
+
+if (error) throw error;
 
     const details = document.createElement("div");
     details.style.cssText =
