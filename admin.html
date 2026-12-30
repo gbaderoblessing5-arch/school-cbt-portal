@@ -1788,7 +1788,7 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
  window.location.replace("index.html");
 });
 
-loadDashboard();
+    loadDashboard();
   async function viewExaminations() {
   try {
     const { data: exams, error } = await db
@@ -1926,6 +1926,72 @@ questionBtn.onclick = () =>
   manageExamQuestions(exam.id, exam.title, exam.total_marks);
 
 card.appendChild(questionBtn);
+      const publishBtn = document.createElement("button");
+
+publishBtn.textContent = exam.is_published
+  ? "✅ Published"
+  : "🚀 Publish Examination";
+
+publishBtn.style.cssText = `
+  background:#087a43;
+  color:white;
+  padding:10px 16px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin:12px 0 0 8px;
+`;
+
+publishBtn.disabled = exam.is_published;
+
+publishBtn.onclick = async () => {
+  if (!confirm("Are you sure you want to publish this examination?")) {
+    return;
+  }
+
+  try {
+    const { data: questions, error } = await db
+      .from("exam_questions")
+      .select("marks")
+      .eq("exam_id", exam.id);
+
+    if (error) throw error;
+
+    const totalQuestionMarks = questions.reduce(
+      (sum, q) => sum + Number(q.marks), 0
+    );
+
+    if (questions.length === 0) {
+      alert("Add examination questions before publishing.");
+      return;
+    }
+
+    if (totalQuestionMarks !== Number(exam.total_marks)) {
+      alert(
+        "Question marks must equal the examination total marks. " +
+        "Current: " + totalQuestionMarks +
+        " / " + exam.total_marks
+      );
+      return;
+    }
+
+    const { error: publishError } = await db
+      .from("examinations")
+      .update({ is_published: true })
+      .eq("id", exam.id);
+
+    if (publishError) throw publishError;
+
+    alert("Examination published successfully!");
+    modal.remove();
+    viewExaminations();
+
+  } catch (error) {
+    alert("Unable to publish examination: " + error.message);
+  }
+};
+
+card.appendChild(publishBtn);
       panel.appendChild(card);
     });
 
