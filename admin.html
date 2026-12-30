@@ -1842,8 +1842,22 @@ loadDashboard();
     panel.appendChild(heading);
 
     const count = document.createElement("p");
-    count.textContent = `Total examinations: ${exams.length}`;
-    panel.appendChild(count);
+count.textContent = `Total examinations: ${exams.length}`;
+panel.appendChild(count);
+
+const createBtn = document.createElement("button");
+createBtn.textContent = "➕ Create New Examination";
+createBtn.style.cssText = `
+  background:#174ea6;
+  color:white;
+  padding:12px 18px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin:10px 0;
+`;
+createBtn.onclick = () => createExamination();
+panel.appendChild(createBtn);
 
     if (exams.length === 0) {
       const empty = document.createElement("p");
