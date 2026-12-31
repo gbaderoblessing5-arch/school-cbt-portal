@@ -248,7 +248,7 @@ if (!userData || !userData.user) {
       .from("profiles")
       .select("id, full_name, login_id, role")
       .eq("id", userData.user.id)
-      .eq("role", "Teacher")
+      .eq("role", "teacher")
       .maybeSingle();
 
     if (profileError) throw profileError;
