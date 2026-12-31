@@ -245,19 +245,30 @@ const failedAnswerQuestions = new Set();
         radio.type = "radio";
         radio.name = "question_" + question.id;
         radio.value = key;
-        radio.addEventListener("change", async () => {
-  const { error } = await db.functions.invoke("save_exam_answer", {
-    body: {
-      attempt_id: attempt.id,
-      question_id: question.id,
-      answer_text: key
-    }
-  });
+        
+radio.addEventListener("change", async () => {
+  pendingAnswerSaves.add(question.id);
+  failedAnswerQuestions.delete(question.id);
 
-  if (error) {
-    alert("Answer could not be saved. Please try again.");
+  try {
+    const { error } = await db.functions.invoke("save_exam_answer", {
+      body: {
+        attempt_id: attempt.id,
+        question_id: question.id,
+        answer_text: key
+      }
+    });
+
+    if (error) throw error;
+
+  } catch (error) {
+    failedAnswerQuestions.add(question.id);
+    alert("Answer could not be saved. Please try selecting it again.");
+  } finally {
+    pendingAnswerSaves.delete(question.id);
   }
 });
+
 
         label.append(radio, " " + key + ". " + value);
         section.appendChild(label);
