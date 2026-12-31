@@ -300,7 +300,7 @@ if (!userData || !userData.user) {
   scoreButton.style.cssText =
     "background:#174ea6;color:white;padding:10px 18px;border:0;border-radius:6px;cursor:pointer;margin-top:10px;";
 
-  scoreButton.onclick = () => openScoreEntry(item);
+  scoreButton.onclick = () => openScoreEntry(item, teacher);
 
   card.append(heading, details, scoreButton);
   container.appendChild(card);
