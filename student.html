@@ -148,6 +148,14 @@ async function loadExaminations(student) {
       term.textContent =
         "Session: " + (exam.academic_terms?.session_name || "") +
         " | Term: " + (exam.academic_terms?.term_name || "");
+      const startButton = document.createElement("button");
+startButton.textContent = "Start Examination";
+startButton.style.cssText =
+  "background:#087a43;color:white;padding:12px 20px;border:0;border-radius:6px;cursor:pointer;font-weight:bold;width:100%;";
+
+startButton.onclick = () => startExamination(exam.id);
+
+card.appendChild(startButton);
 
       card.append(title, details, term);
       list.appendChild(card);
