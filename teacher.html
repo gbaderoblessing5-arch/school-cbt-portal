@@ -105,23 +105,30 @@ async function loadTeacherDashboard() {
     }
 
     assignments.forEach((item, index) => {
-      const card = document.createElement("div");
-      card.className = "assignment";
+  const card = document.createElement("div");
+  card.className = "assignment";
 
-      const className = item.classes?.class_name || "Not available";
-      const subjectName = item.subjects?.subject_name || "Not available";
+  const className = item.classes?.class_name || "Not available";
+  const subjectName = item.subjects?.subject_name || "Not available";
 
-      const heading = document.createElement("strong");
-      heading.textContent = "Assignment " + (index + 1);
+  const heading = document.createElement("strong");
+  heading.textContent = "Assignment " + (index + 1);
 
-      const details = document.createElement("p");
-      details.textContent =
-        "Class: " + className +
-        " | Subject: " + subjectName;
+  const details = document.createElement("p");
+  details.textContent =
+    "Class: " + className +
+    " | Subject: " + subjectName;
 
-      card.append(heading, details);
-      container.appendChild(card);
-    });
+  const scoreButton = document.createElement("button");
+  scoreButton.textContent = "Enter Scores";
+  scoreButton.style.cssText =
+    "background:#174ea6;color:white;padding:10px 18px;border:0;border-radius:6px;cursor:pointer;margin-top:10px;";
+
+  scoreButton.onclick = () => openScoreEntry(item);
+
+  card.append(heading, details, scoreButton);
+  container.appendChild(card);
+});
 
   } catch (error) {
     document.getElementById("message").textContent =
