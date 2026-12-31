@@ -3775,6 +3775,68 @@ card.append(
           attendance
         );
         card.appendChild(viewButton);
+        const approveButton = document.createElement("button");
+approveButton.textContent = "Approve Report";
+approveButton.style.background = "#173b70";
+approveButton.style.color = "#fff";
+approveButton.style.padding = "10px 16px";
+approveButton.style.border = "none";
+approveButton.style.borderRadius = "5px";
+approveButton.style.marginTop = "10px";
+approveButton.style.marginLeft = "8px";
+
+approveButton.disabled =
+  !report.total_subjects ||
+  report.completed_subjects !== report.total_subjects ||
+  report.status === "approved";
+
+if (approveButton.disabled) {
+  approveButton.style.opacity = "0.5";
+}
+
+approveButton.onclick = async () => {
+  if (
+    !report.total_subjects ||
+    report.completed_subjects !== report.total_subjects
+  ) {
+    alert("Complete all subjects before approving this report.");
+    return;
+  }
+
+  const confirmation = confirm(
+    "Are you sure you want to approve " +
+    student.full_name + "'s report card?"
+  );
+
+  if (!confirmation) return;
+
+  const { data: userData, error: userError } =
+    await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Unable to identify the administrator. Please log in again.");
+    return;
+  }
+
+  const { error: approvalError } = await db
+    .from("report_cards")
+    .update({
+      status: "approved",
+      approved_by: userData.user.id,
+      approved_at: new Date().toISOString()
+    })
+    .eq("id", report.id);
+
+  if (approvalError) {
+    alert("Approval failed: " + approvalError.message);
+    return;
+  }
+
+  alert("Report card approved successfully.");
+  approveButton.textContent = "Approved";
+  approveButton.disabled = true;
+};
+card.appendChild(approveButton);
 
 
         results.appendChild(card);
