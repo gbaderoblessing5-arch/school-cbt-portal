@@ -3506,23 +3506,265 @@ viewButton.style.border = "none";
 viewButton.style.borderRadius = "5px";
 viewButton.style.marginTop = "10px";
 
-viewButton.onclick = () => {
-  alert(
-    "DOVEFIELD INTERNATIONAL SCHOOL\n" +
-    "Raising to the Next Leader.\n\n" +
-    "STUDENT REPORT CARD\n\n" +
-    "Student: " + student.full_name +
-    "\nLogin ID: " + student.login_id +
-    "\nClass: " + classSelect.options[classSelect.selectedIndex].text +
-    "\nStatus: " + report.status +
-    "\nCompleted Subjects: " +
-    (report.completed_subjects ?? 0) +
-    " / " + (report.total_subjects ?? 0) +
-    "\nAverage: " + (report.average_score ?? "Pending") +
-    "\nAttendance: " +
-    (report.attendance_percentage ?? "Pending")
-  );
+
+viewButton.onclick = async () => {
+  const { data: results, error } = await db
+    .from("report_card_subject_results")
+    .select(`
+      subject_name,
+      ca1,
+      ca2,
+      exam_score,
+      total_score,
+      grade,
+      remark
+    `)
+    .eq("report_card_id", report.id);
+
+  if (error) {
+    alert("Unable to load report subjects: " + error.message);
+    return;
+  }
+
+  const reportWindow = window.open("", "_blank");
+
+  if (!reportWindow) {
+    alert("Please allow pop-ups to view the report card.");
+    return;
+  }
+
+  const subjectRows = (results || []).map(item => `
+    <tr>
+      <td>${item.subject_name ?? ""}</td>
+      <td>${item.ca1 ?? "-"}</td>
+      <td>${item.ca2 ?? "-"}</td>
+      <td>${item.exam_score ?? "-"}</td>
+      <td>${item.total_score ?? "-"}</td>
+      <td>${item.grade ?? "-"}</td>
+      <td>${item.remark ?? "-"}</td>
+    </tr>
+  `).join("");
+
+  reportWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Student Report Card</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        * { box-sizing: border-box; }
+
+        body {
+          margin: 0;
+          padding: 20px;
+          font-family: Arial, sans-serif;
+          background: #eef2f7;
+          color: #222;
+        }
+
+        .page {
+          max-width: 900px;
+          margin: auto;
+          padding: 35px;
+          background: white;
+          border: 3px solid #173b70;
+        }
+
+        .header {
+          text-align: center;
+          border-bottom: 3px solid #173b70;
+          padding-bottom: 15px;
+        }
+
+        .header h1 {
+          color: #173b70;
+          margin: 0;
+          font-size: 27px;
+        }
+
+        .motto {
+          color: #555;
+          font-style: italic;
+          margin-top: 8px;
+        }
+
+        .heading {
+          text-align: center;
+          color: #173b70;
+          margin: 22px 0;
+          font-size: 21px;
+        }
+
+        .details {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-bottom: 25px;
+          padding: 15px;
+          background: #f2f5fa;
+          border: 1px solid #ccd5e2;
+        }
+
+        .details p { margin: 5px 0; }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12px;
+        }
+
+        th {
+          background: #173b70;
+          color: white;
+          padding: 10px 5px;
+        }
+
+        td {
+          border: 1px solid #ccd5e2;
+          padding: 9px 5px;
+          text-align: center;
+        }
+
+        td:first-child { text-align: left; }
+
+        .summary {
+          margin-top: 20px;
+          padding: 15px;
+          border: 1px solid #ccd5e2;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+
+        .remarks {
+          margin-top: 25px;
+          padding: 15px;
+          border: 1px solid #ccd5e2;
+          min-height: 100px;
+        }
+
+        .signatures {
+          display: flex;
+          justify-content: space-between;
+          margin-top: 65px;
+        }
+
+        .signatures div {
+          width: 40%;
+          text-align: center;
+          border-top: 1px solid #222;
+          padding-top: 8px;
+        }
+
+        .actions {
+          text-align: center;
+          margin: 20px;
+        }
+
+        button {
+          background: #173b70;
+          color: white;
+          padding: 12px 25px;
+          border: none;
+          border-radius: 5px;
+          font-size: 15px;
+        }
+
+        @page {
+          size: A4 portrait;
+          margin: 12mm;
+        }
+
+        @media print {
+          body {
+            background: white;
+            padding: 0;
+          }
+
+          .page {
+            border: 2px solid #173b70;
+            max-width: none;
+            padding: 15px;
+          }
+
+          .actions { display: none; }
+        }
+
+        @media (max-width: 600px) {
+          .page { padding: 15px; }
+          .details, .summary { grid-template-columns: 1fr; }
+          table { font-size: 9px; }
+          th, td { padding: 5px 2px; }
+        }
+      </style>
+    </head>
+
+    <body>
+      <div class="actions">
+        <button onclick="window.print()">Print Report Card</button>
+      </div>
+
+      <div class="page">
+        <div class="header">
+          <h1>DOVEFIELD INTERNATIONAL SCHOOL</h1>
+          <div class="motto">Raising to the Next Leader.</div>
+        </div>
+
+        <h2 class="heading">STUDENT ACADEMIC REPORT CARD</h2>
+
+        <div class="details">
+          <p><strong>Student:</strong> ${student.full_name}</p>
+          <p><strong>Login ID:</strong> ${student.login_id}</p>
+          <p><strong>Class:</strong> ${classSelect.options[classSelect.selectedIndex].text}</p>
+          <p><strong>Academic Session:</strong> ${termSelect.options[termSelect.selectedIndex].text}</p>
+          <p><strong>Status:</strong> ${report.status}</p>
+          <p><strong>Subjects Completed:</strong> ${report.completed_subjects ?? 0} / ${report.total_subjects ?? 0}</p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>CA1</th>
+              <th>CA2</th>
+              <th>Exam</th>
+              <th>Total</th>
+              <th>Grade</th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${subjectRows || '<tr><td colspan="7">No subject results available</td></tr>'}
+          </tbody>
+        </table>
+
+        <div class="summary">
+          <div><strong>Overall Total:</strong> ${report.overall_total ?? "Pending"}</div>
+          <div><strong>Average:</strong> ${report.average_score ?? "Pending"}</div>
+          <div><strong>Class Position:</strong> ${report.class_position ?? "Pending"}</div>
+          <div><strong>Attendance:</strong> ${report.attendance_percentage == null ? "Pending" : report.attendance_percentage + "%"}</div>
+        </div>
+
+        <div class="remarks">
+          <p><strong>Class Teacher's Remark:</strong></p>
+          <p>${report.class_teacher_remark ?? "Pending"}</p>
+          <br>
+          <p><strong>Principal's Remark:</strong></p>
+          <p>${report.principal_remark ?? "Pending"}</p>
+        </div>
+
+        <div class="signatures">
+          <div>Class Teacher's Signature</div>
+          <div>Principal's Signature</div>
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+
+  reportWindow.document.close();
 };
+
 
 card.append(
           name,
