@@ -3508,12 +3508,19 @@ viewButton.style.marginTop = "10px";
 
 viewButton.onclick = () => {
   alert(
+    "DOVEFIELD INTERNATIONAL SCHOOL\n" +
+    "Raising to the Next Leader.\n\n" +
+    "STUDENT REPORT CARD\n\n" +
     "Student: " + student.full_name +
+    "\nLogin ID: " + student.login_id +
+    "\nClass: " + classSelect.options[classSelect.selectedIndex].text +
     "\nStatus: " + report.status +
     "\nCompleted Subjects: " +
     (report.completed_subjects ?? 0) +
     " / " + (report.total_subjects ?? 0) +
-    "\nAverage: " + (report.average_score ?? "Pending")
+    "\nAverage: " + (report.average_score ?? "Pending") +
+    "\nAttendance: " +
+    (report.attendance_percentage ?? "Pending")
   );
 };
 
