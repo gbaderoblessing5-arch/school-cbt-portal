@@ -263,6 +263,49 @@ async function startExamination(examId) {
 
       questionArea.appendChild(section);
     });
+    
+const finishButton = document.createElement("button");
+finishButton.textContent = "Finish Examination";
+finishButton.style.cssText =
+  "background:#174ea6;color:white;padding:14px 22px;border:0;border-radius:7px;cursor:pointer;font-weight:bold;width:100%;margin-top:20px;";
+
+finishButton.onclick = async () => {
+  if (!confirm("Are you sure you want to finish and submit your examination? You cannot restart after submission.")) {
+    return;
+  }
+
+  finishButton.disabled = true;
+  finishButton.textContent = "Submitting examination...";
+
+  try {
+    const { data, error } = await db.functions.invoke("submit_exam", {
+      body: { attempt_id: attempt.id }
+    });
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Submission failed.");
+    }
+
+    clearInterval(countdown);
+    questionArea.innerHTML = "";
+
+    const result = document.createElement("h3");
+    result.textContent =
+      "Examination submitted successfully! Your score: " +
+      data.score;
+
+    questionArea.appendChild(result);
+    timer.textContent = "Examination completed.";
+  } catch (error) {
+    alert(error.message);
+    finishButton.disabled = false;
+    finishButton.textContent = "Finish Examination";
+  }
+};
+
+questionArea.appendChild(finishButton);
+
 
     let remaining =
       Math.max(0, Math.floor(
