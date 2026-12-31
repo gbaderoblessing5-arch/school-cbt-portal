@@ -356,6 +356,11 @@ if (remaining <= 0) {
     while (pendingAnswerSaves.size > 0) {
       await new Promise(resolve => setTimeout(resolve, 250));
     }
+    if (failedAnswerQuestions.size > 0) {
+  timer.textContent =
+    "Some answers could not be saved. Please contact the school.";
+  return;
+    }
 
     try {
       const { data, error } = await db.functions.invoke("submit_exam", {
