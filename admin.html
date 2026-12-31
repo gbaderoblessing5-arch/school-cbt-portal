@@ -3358,14 +3358,81 @@ async function manageTeacherAssignments() {
     message.textContent = "Unable to load report card information: " + error.message;
   }
 
-  screen.querySelector("#generateReportCards").onclick = () => {
-    if (!sessionSelect.value || !termSelect.value || !classSelect.value) {
-      message.textContent = "Please select an academic session, term and class.";
-      return;
+  screen.querySelector("#generateReportCards").onclick = async () => {
+  if (!sessionSelect.value || !termSelect.value || !classSelect.value) {
+    message.textContent = "Please select an academic session, term and class.";
+    return;
+  }
+
+  const button = screen.querySelector("#generateReportCards");
+  const results = screen.querySelector("#reportResults");
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+  message.textContent = "Preparing student report cards...";
+  results.innerHTML = "";
+
+  try {
+    const { data: students, error: studentError } = await db
+      .from("profiles")
+      .select("id, full_name, login_id")
+      .eq("class_id", classSelect.value)
+      .eq("role", "student")
+      .order("full_name");
+
+    if (studentError) throw studentError;
+
+    if (!students || students.length === 0) {
+      throw new Error("No students were found in the selected class.");
     }
 
-    message.textContent = "Selections confirmed. Report card generation will be added next.";
-  };
+    const { data: existing, error: existingError } = await db
+      .from("report_cards")
+      .select("student_id")
+      .eq("term_id", termSelect.value);
+
+    if (existingError) throw existingError;
+
+    const existingIds = new Set(
+      (existing || []).map(record => record.student_id)
+    );
+
+    const newRecords = students
+      .filter(student => !existingIds.has(student.id))
+      .map(student => ({
+        student_id: student.id,
+        term_id: termSelect.value,
+        status: "draft"
+      }));
+
+    if (newRecords.length > 0) {
+      const { error: insertError } = await db
+        .from("report_cards")
+        .insert(newRecords);
+
+      if (insertError) throw insertError;
+    }
+
+    message.textContent =
+      "Report cards generated successfully!";
+
+    results.innerHTML = `
+      <h3>Generation Summary</h3>
+      <p>Class: ${classSelect.options[classSelect.selectedIndex].text}</p>
+      <p>Total students: ${students.length}</p>
+      <p>New report cards created: ${newRecords.length}</p>
+      <p>Existing report cards: ${students.length - newRecords.length}</p>
+      <p>Status: Draft</p>
+    `;
+
+  } catch (error) {
+    message.textContent =
+      "Unable to generate report cards: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Generate Report Cards";
+  }
+};
 
   screen.querySelector("#closeReportCards").onclick = () => screen.remove();
 }
