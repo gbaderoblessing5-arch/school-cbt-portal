@@ -58,7 +58,7 @@ const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   async function openScoreEntry(item, teacher) {
-    console.log("Teacher object:", teacher);
+    alert("Teacher information: " + JSON.stringify(teacher));
   const container = document.getElementById("assignments");
 
   container.querySelector("#scoreEntrySection")?.remove();
