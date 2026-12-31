@@ -342,14 +342,50 @@ questionArea.appendChild(finishButton);
         "Time remaining: " +
         minutes + ":" + String(seconds).padStart(2, "0");
 
-      if (remaining <= 0) {
-        clearInterval(countdown);
-        timer.textContent = "Time is up!";
-        questionArea.querySelectorAll("input").forEach(input => {
-          input.disabled = true;
-        });
-        return;
+      
+if (remaining <= 0) {
+  clearInterval(countdown);
+
+  timer.textContent = "Time is up! Submitting examination...";
+
+  questionArea.querySelectorAll("input").forEach(input => {
+    input.disabled = true;
+  });
+
+  (async () => {
+    while (pendingAnswerSaves.size > 0) {
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+
+    try {
+      const { data, error } = await db.functions.invoke("submit_exam", {
+        body: { attempt_id: attempt.id }
+      });
+
+      if (error) throw error;
+      if (!data || !data.success) {
+        throw new Error(data?.error || "Automatic submission failed.");
       }
+
+      questionArea.innerHTML = "";
+
+      const result = document.createElement("h3");
+      result.textContent =
+        "Time expired. Examination submitted successfully. Score: " +
+        data.score;
+
+      questionArea.appendChild(result);
+      timer.textContent = "Examination completed.";
+
+    } catch (error) {
+      timer.textContent = "Automatic submission failed. Please contact the school.";
+      console.error("Automatic submission error:", error);
+    }
+  })();
+
+  return;
+}
+
 
       remaining--;
     }
