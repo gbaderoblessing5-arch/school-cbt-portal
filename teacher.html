@@ -234,10 +234,15 @@ async function loadTeacherDashboard() {
     const { data: userData, error: userError } =
       await db.auth.getUser();
 
-    if (userError || !userData.user) {
-  alert("No active login session was found. Please log in again.");
+    if (userError) {
+  alert("Login session error: " + userError.message);
   return;
-    }
+}
+
+if (!userData || !userData.user) {
+  alert("No active Supabase login session was found.");
+  return;
+}
 
     const { data: teacher, error: profileError } = await db
       .from("profiles")
