@@ -3232,6 +3232,143 @@ async function manageTeacherAssignments() {
     message.textContent = "Unable to load assignments: " + error.message;
   }
              }
+  async function openReportCards() {
+  const oldScreen = document.getElementById("reportCardsScreen");
+  if (oldScreen) oldScreen.remove();
+
+  const screen = document.createElement("div");
+  screen.id = "reportCardsScreen";
+
+  screen.style.cssText = `
+    position:fixed;
+    inset:0;
+    background:white;
+    z-index:99999;
+    overflow:auto;
+    padding:20px;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+  `;
+
+  screen.innerHTML = `
+    <h2 style="color:#174ea6;">📋 Report Card Management</h2>
+    <p>Generate and manage student report cards.</p>
+
+    <label>Academic Session</label>
+    <select id="reportSession" style="width:100%;padding:12px;margin:8px 0 18px;">
+      <option value="">Loading sessions...</option>
+    </select>
+
+    <label>Term</label>
+    <select id="reportTerm" style="width:100%;padding:12px;margin:8px 0 18px;">
+      <option value="">Select term</option>
+    </select>
+
+    <label>Class</label>
+    <select id="reportClass" style="width:100%;padding:12px;margin:8px 0 18px;">
+      <option value="">Loading classes...</option>
+    </select>
+
+    <button id="generateReportCards"
+      style="background:#174ea6;color:white;padding:12px 20px;border:0;border-radius:6px;">
+      Generate Report Cards
+    </button>
+
+    <p id="reportMessage" style="margin-top:15px;"></p>
+
+    <div id="reportResults"></div>
+
+    <button id="closeReportCards"
+      style="background:#555;color:white;padding:12px 20px;border:0;border-radius:6px;margin-top:20px;">
+      Close
+    </button>
+  `;
+
+  document.body.appendChild(screen);
+
+  const sessionSelect = screen.querySelector("#reportSession");
+  const termSelect = screen.querySelector("#reportTerm");
+  const classSelect = screen.querySelector("#reportClass");
+  const message = screen.querySelector("#reportMessage");
+
+  try {
+    const { data: terms, error: termError } = await db
+      .from("academic_terms")
+      .select("id, session_name, term_name, is_current")
+      .order("session_name");
+
+    if (termError) throw termError;
+
+    sessionSelect.innerHTML = '<option value="">Select session</option>';
+
+    const sessions = [...new Set((terms || []).map(t => t.session_name))];
+
+    sessions.forEach(session => {
+      const option = document.createElement("option");
+      option.value = session;
+      option.textContent = session;
+      sessionSelect.appendChild(option);
+    });
+
+    const currentTerm = (terms || []).find(t => t.is_current);
+
+    if (currentTerm) {
+      sessionSelect.value = currentTerm.session_name;
+    }
+
+    function updateTerms() {
+      termSelect.innerHTML = '<option value="">Select term</option>';
+
+      (terms || [])
+        .filter(t => t.session_name === sessionSelect.value)
+        .forEach(t => {
+          const option = document.createElement("option");
+          option.value = t.id;
+          option.textContent = t.term_name;
+          termSelect.appendChild(option);
+        });
+
+      if (currentTerm && currentTerm.session_name === sessionSelect.value) {
+        termSelect.value = currentTerm.id;
+      }
+    }
+
+    sessionSelect.addEventListener("change", updateTerms);
+    updateTerms();
+
+    const { data: classes, error: classError } = await db
+      .from("classes")
+      .select("id, class_name")
+      .order("class_name");
+
+    if (classError) throw classError;
+
+    classSelect.innerHTML = '<option value="">Select class</option>';
+
+    (classes || []).forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.class_name;
+      classSelect.appendChild(option);
+    });
+
+    message.textContent = "Select a session, term and class to continue.";
+
+  } catch (error) {
+    message.textContent = "Unable to load report card information: " + error.message;
+  }
+
+  screen.querySelector("#generateReportCards").onclick = () => {
+    if (!sessionSelect.value || !termSelect.value || !classSelect.value) {
+      message.textContent = "Please select an academic session, term and class.";
+      return;
+    }
+
+    message.textContent = "Selections confirmed. Report card generation will be added next.";
+  };
+
+  screen.querySelector("#closeReportCards").onclick = () => screen.remove();
+}
 </script>
 </body>
 </html>
