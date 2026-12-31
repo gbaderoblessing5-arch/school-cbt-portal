@@ -72,7 +72,7 @@ async function loadTeacherDashboard() {
       .from("profiles")
       .select("id, full_name, login_id, role")
       .eq("id", userData.user.id)
-      .eq("role", "teacher")
+      .eq("role", "Teacher")
       .maybeSingle();
 
     if (profileError) throw profileError;
