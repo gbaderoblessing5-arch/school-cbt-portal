@@ -249,9 +249,8 @@ async function loadTeacherDashboard() {
     if (profileError) throw profileError;
 
     if (!teacher) {
-      await db.auth.signOut();
-      window.location.replace("index.html");
-      return;
+  alert("Teacher profile not found. Please check the teacher account and role in the database.");
+  return;
     }
 
     document.getElementById("teacherName").textContent =
