@@ -57,6 +57,177 @@ const SUPABASE_URL = "https://hedvcljtqmndewdybnpy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  async function openScoreEntry(item) {
+  const container = document.getElementById("assignments");
+
+  container.querySelector("#scoreEntrySection")?.remove();
+
+  const section = document.createElement("div");
+  section.id = "scoreEntrySection";
+  section.style.cssText =
+    "margin-top:25px;padding:20px;border:1px solid #ddd;border-radius:10px;";
+
+  section.innerHTML = "<h2>Student Score Entry</h2><p>Loading students...</p>";
+  container.appendChild(section);
+
+  try {
+    const { data: term, error: termError } = await db
+      .from("academic_terms")
+      .select("id, session_name, term_name")
+      .eq("is_current", true)
+      .maybeSingle();
+
+    if (termError) throw termError;
+
+    if (!term) {
+      throw new Error("No current academic term has been selected.");
+    }
+
+    const { data: students, error: studentError } = await db
+      .from("profiles")
+      .select("id, full_name, login_id")
+      .eq("class_id", item.class_id)
+      .eq("role", "Student")
+      .order("full_name");
+
+    if (studentError) throw studentError;
+
+    if (!students || students.length === 0) {
+      section.innerHTML =
+        "<h2>Student Score Entry</h2><p>No students found in this class.</p>";
+      return;
+    }
+
+    const { data: existingScores, error: scoreError } = await db
+      .from("student_subject_scores")
+      .select("student_id, ca1, ca2, exam_score")
+      .eq("subject_id", item.subject_id)
+      .eq("term_id", term.id);
+
+    if (scoreError) throw scoreError;
+
+    const scoreMap = new Map(
+      (existingScores || []).map(score => [score.student_id, score])
+    );
+
+    section.innerHTML = `
+      <h2>Student Score Entry</h2>
+      <p><strong>Academic session:</strong> ${term.session_name}</p>
+      <p><strong>Term:</strong> ${term.term_name}</p>
+      <p>CA1: 10 marks | CA2: 20 marks | Examination: 70 marks</p>
+      <div id="scoreStudents"></div>
+    `;
+
+    const list = section.querySelector("#scoreStudents");
+
+    students.forEach(student => {
+      const old = scoreMap.get(student.id) || {
+        ca1: 0,
+        ca2: 0,
+        exam_score: 0
+      };
+
+      const row = document.createElement("div");
+      row.style.cssText =
+        "padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:8px;";
+
+      const name = document.createElement("strong");
+      name.textContent =
+        student.full_name + " (" + student.login_id + ")";
+
+      const fields = document.createElement("div");
+      fields.style.cssText =
+        "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;";
+
+      function makeInput(label, value, max) {
+        const wrapper = document.createElement("label");
+        wrapper.style.cssText = "flex:1;min-width:75px;";
+
+        const caption = document.createElement("span");
+        caption.textContent = label + " (/" + max + ")";
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = String(max);
+        input.step = "0.01";
+        input.value = value ?? 0;
+        input.style.cssText =
+          "width:100%;padding:9px;box-sizing:border-box;";
+
+        wrapper.append(caption, input);
+
+        return { wrapper, input };
+      }
+
+      const ca1 = makeInput("CA1", old.ca1, 10);
+      const ca2 = makeInput("CA2", old.ca2, 20);
+      const exam = makeInput("Exam", old.exam_score, 70);
+
+      fields.append(ca1.wrapper, ca2.wrapper, exam.wrapper);
+
+      const save = document.createElement("button");
+      save.textContent = "Save Scores";
+      save.style.cssText =
+        "background:#174ea6;color:white;padding:10px 18px;border:0;border-radius:6px;margin-top:12px;";
+
+      save.onclick = async () => {
+        const a = Number(ca1.input.value);
+        const b = Number(ca2.input.value);
+        const c = Number(exam.input.value);
+
+        if (
+          !Number.isFinite(a) || a < 0 || a > 10 ||
+          !Number.isFinite(b) || b < 0 || b > 20 ||
+          !Number.isFinite(c) || c < 0 || c > 70
+        ) {
+          alert("Enter valid scores within the allowed marks.");
+          return;
+        }
+
+        save.disabled = true;
+        save.textContent = "Saving...";
+
+        try {
+          const { error } = await db
+            .from("student_subject_scores")
+            .upsert({
+              student_id: student.id,
+              subject_id: item.subject_id,
+              term_id: term.id,
+              ca1: a,
+              ca2: b,
+              exam_score: c,
+              entered_by: teacher.id,
+              updated_at: new Date().toISOString()
+            }, {
+              onConflict: "student_id,subject_id,term_id"
+            });
+
+          if (error) throw error;
+
+          save.textContent = "Saved";
+          alert("Scores saved successfully.");
+
+        } catch (error) {
+          alert("Unable to save scores: " + error.message);
+          save.textContent = "Save Scores";
+        } finally {
+          save.disabled = false;
+        }
+      };
+
+      row.append(name, fields, save);
+      list.appendChild(row);
+    });
+
+  } catch (error) {
+    section.innerHTML = "";
+    const message = document.createElement("p");
+    message.textContent = "Unable to load score entry: " + error.message;
+    section.appendChild(message);
+  }
+        }
 
 async function loadTeacherDashboard() {
   try {
