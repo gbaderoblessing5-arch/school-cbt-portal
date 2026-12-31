@@ -220,6 +220,8 @@ async function startExamination(examId) {
 
     panel.append(heading, timer, questionArea);
     list.appendChild(panel);
+    const pendingAnswerSaves = new Set();
+const failedAnswerQuestions = new Set();
 
     questions.forEach((question, index) => {
       const section = document.createElement("div");
