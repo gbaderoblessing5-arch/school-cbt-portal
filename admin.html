@@ -3497,7 +3497,27 @@ async function manageTeacherAssignments() {
           (report.attendance_percentage ?? "Pending") +
           (report.attendance_percentage == null ? "" : "%");
 
-        card.append(
+        const viewButton = document.createElement("button");
+viewButton.textContent = "View Report";
+viewButton.style.background = "#173b70";
+viewButton.style.color = "#fff";
+viewButton.style.padding = "10px 16px";
+viewButton.style.border = "none";
+viewButton.style.borderRadius = "5px";
+viewButton.style.marginTop = "10px";
+
+viewButton.onclick = () => {
+  alert(
+    "Student: " + student.full_name +
+    "\nStatus: " + report.status +
+    "\nCompleted Subjects: " +
+    (report.completed_subjects ?? 0) +
+    " / " + (report.total_subjects ?? 0) +
+    "\nAverage: " + (report.average_score ?? "Pending")
+  );
+};
+
+card.append(
           name,
           login,
           status,
