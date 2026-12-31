@@ -390,9 +390,8 @@ if (remaining <= 0) {
       remaining--;
     }
 
-    updateTimer();
     const countdown = setInterval(updateTimer, 1000);
-
+updateTimer();
   } catch (error) {
     list.innerHTML =
       "<p style='color:red;'>Unable to start examination: " +
