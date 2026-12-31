@@ -87,7 +87,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       .from("profiles")
       .select("id, full_name, login_id")
       .eq("class_id", item.class_id)
-      .eq("role", "Student")
+      .eq("role", "student")
       .order("full_name");
 
     if (studentError) throw studentError;
