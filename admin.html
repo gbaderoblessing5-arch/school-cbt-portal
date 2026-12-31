@@ -3424,6 +3424,91 @@ async function manageTeacherAssignments() {
       <p>Existing report cards: ${students.length - newRecords.length}</p>
       <p>Status: Draft</p>
     `;
+        // Load existing report cards for review
+    const { data: reportCards, error: reportError } = await db
+      .from("report_cards")
+      .select(`
+        id,
+        student_id,
+        status,
+        total_subjects,
+        completed_subjects,
+        pending_subjects,
+        overall_total,
+        average_score,
+        attendance_percentage
+      `)
+      .eq("term_id", termSelect.value);
+
+    if (reportError) throw reportError;
+
+    const classStudentIds = students.map(student => student.id);
+
+    const classReports = (reportCards || []).filter(report =>
+      classStudentIds.includes(report.student_id)
+    );
+
+    const reviewHeading = document.createElement("h3");
+    reviewHeading.textContent = "Student Report Cards";
+    results.appendChild(reviewHeading);
+
+    if (classReports.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.textContent = "No report cards found for this class.";
+      results.appendChild(emptyMessage);
+    } else {
+      classReports.forEach(report => {
+        const student = students.find(
+          item => item.id === report.student_id
+        );
+
+        if (!student) return;
+
+        const card = document.createElement("div");
+        card.style.border = "1px solid #ddd";
+        card.style.padding = "12px";
+        card.style.marginTop = "10px";
+        card.style.borderRadius = "8px";
+
+        const name = document.createElement("h4");
+        name.textContent = student.full_name;
+
+        const login = document.createElement("p");
+        login.textContent = "Login ID: " + student.login_id;
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + report.status;
+
+        const subjects = document.createElement("p");
+        subjects.textContent =
+          "Subjects completed: " +
+          (report.completed_subjects ?? 0) +
+          " / " +
+          (report.total_subjects ?? 0);
+
+        const average = document.createElement("p");
+        average.textContent =
+          "Average: " +
+          (report.average_score ?? "Pending");
+
+        const attendance = document.createElement("p");
+        attendance.textContent =
+          "Attendance: " +
+          (report.attendance_percentage ?? "Pending") +
+          (report.attendance_percentage == null ? "" : "%");
+
+        card.append(
+          name,
+          login,
+          status,
+          subjects,
+          average,
+          attendance
+        );
+
+        results.appendChild(card);
+      });
+    }
 
   } catch (error) {
     message.textContent =
