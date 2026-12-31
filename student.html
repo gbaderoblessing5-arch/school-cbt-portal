@@ -180,6 +180,112 @@ async function logout() {
 }
 
 loadStudentDashboard();
+  
+async function startExamination(examId) {
+  const list = document.getElementById("examinationList");
+
+  if (!confirm("Are you ready to start this examination?")) {
+    return;
+  }
+
+  list.innerHTML = "<p>Starting examination...</p>";
+
+  try {
+    const { data, error } = await db.functions.invoke("start_exam", {
+      body: { exam_id: examId }
+    });
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Unable to start examination.");
+    }
+
+    const exam = data.examination;
+    const attempt = data.attempt;
+    const questions = data.questions;
+
+    list.innerHTML = "";
+
+    const panel = document.createElement("div");
+    panel.style.cssText =
+      "background:white;padding:18px;border:1px solid #ddd;border-radius:10px;";
+
+    const heading = document.createElement("h2");
+    heading.textContent = exam.title;
+
+    const timer = document.createElement("h3");
+    timer.style.color = "red";
+
+    const questionArea = document.createElement("div");
+
+    panel.append(heading, timer, questionArea);
+    list.appendChild(panel);
+
+    questions.forEach((question, index) => {
+      const section = document.createElement("div");
+      section.style.cssText =
+        "padding:14px 0;border-bottom:1px solid #ddd;";
+
+      const title = document.createElement("p");
+      title.textContent =
+        (index + 1) + ". " + question.question_text;
+
+      section.appendChild(title);
+
+      const options = question.options || {};
+
+      Object.entries(options).forEach(([key, value]) => {
+        const label = document.createElement("label");
+        label.style.display = "block";
+        label.style.padding = "7px";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question_" + question.id;
+        radio.value = key;
+
+        label.append(radio, " " + key + ". " + value);
+        section.appendChild(label);
+      });
+
+      questionArea.appendChild(section);
+    });
+
+    let remaining =
+      Math.max(0, Math.floor(
+        (new Date(attempt.expires_at).getTime() - Date.now()) / 1000
+      ));
+
+    function updateTimer() {
+      const minutes = Math.floor(remaining / 60);
+      const seconds = remaining % 60;
+
+      timer.textContent =
+        "Time remaining: " +
+        minutes + ":" + String(seconds).padStart(2, "0");
+
+      if (remaining <= 0) {
+        clearInterval(countdown);
+        timer.textContent = "Time is up!";
+        questionArea.querySelectorAll("input").forEach(input => {
+          input.disabled = true;
+        });
+        return;
+      }
+
+      remaining--;
+    }
+
+    updateTimer();
+    const countdown = setInterval(updateTimer, 1000);
+
+  } catch (error) {
+    list.innerHTML =
+      "<p style='color:red;'>Unable to start examination: " +
+      error.message + "</p>";
+  }
+}
+
 </script>
 
 </body>
