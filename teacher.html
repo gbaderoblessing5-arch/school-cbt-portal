@@ -235,8 +235,8 @@ async function loadTeacherDashboard() {
       await db.auth.getUser();
 
     if (userError || !userData.user) {
-      window.location.replace("index.html");
-      return;
+  alert("No active login session was found. Please log in again.");
+  return;
     }
 
     const { data: teacher, error: profileError } = await db
