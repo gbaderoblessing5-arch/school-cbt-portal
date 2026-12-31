@@ -57,7 +57,7 @@ const SUPABASE_URL = "https://hedvcljtqmndewdybnpy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_T6ZSOSTpnmP_R3fJGzRpIQ_DHdddXvO";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  async function openScoreEntry(item) {
+  async function openScoreEntry(item, teacher) {
   const container = document.getElementById("assignments");
 
   container.querySelector("#scoreEntrySection")?.remove();
