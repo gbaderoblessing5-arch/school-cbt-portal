@@ -261,8 +261,9 @@ async function loadTeacherDashboard() {
       "Teacher ID: " + teacher.login_id;
 
     const { data: assignments, error } = await db
-      .from("teacher_assignments")
-      .select("id, class_id, subject_id, classes(class_name), subjects(subject_name)")
+  .from("teacher_assignments")
+  .select("id, class_id, subject_id, classes(class_name), subjects(subject_name)")
+  .eq("teacher_id", teacher.id);
 
     if (error) throw error;
 
