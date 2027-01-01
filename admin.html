@@ -3776,11 +3776,11 @@ card.append(
         );
         card.appendChild(viewButton);
     
+
 const approveButton = document.createElement("button");
 
-
+const totalSubjects = Number(report.total_subjects || 0);
 const completedSubjects = Number(report.completed_subjects || 0);
-        alert("Total subjects: " + totalSubjects + "\nCompleted subjects: " + completedSubjects);
 
 const canApprove =
   totalSubjects > 0 &&
@@ -3800,6 +3800,7 @@ approveButton.style.marginTop = "10px";
 approveButton.style.marginLeft = "8px";
 approveButton.style.opacity = canApprove ? "1" : "0.55";
 approveButton.style.cursor = canApprove ? "pointer" : "not-allowed";
+
 
 approveButton.onclick = async () => {
   if (approveButton.disabled) return;
