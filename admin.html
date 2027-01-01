@@ -3525,6 +3525,18 @@ viewButton.onclick = async () => {
     alert("Unable to load report subjects: " + error.message);
     return;
   }
+  const computerResult = (results || []).find(item =>
+  (item.subject_name || "").toLowerCase().includes("computer")
+);
+
+alert(JSON.stringify(computerResult, null, 2));
+
+const reportWindow = window.open("", "_blank");
+
+if (!reportWindow) {
+  alert("Please allow pop-ups to view the report card.");
+  return;
+}
 
   const reportWindow = window.open("", "_blank");
 
