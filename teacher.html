@@ -229,49 +229,52 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
         }
 
+
 async function loadTeacherDashboard() {
+  const teacherName = document.getElementById("teacherName");
+  const teacherId = document.getElementById("teacherId");
+  const container = document.getElementById("assignments");
+  const message = document.getElementById("message");
+
   try {
-    const { data: userData, error: userError } =
-      await db.auth.getUser();
+    message.textContent = "";
+    teacherName.textContent = "Loading teacher information...";
+    container.textContent = "Loading assignments...";
 
-    if (userError) {
-  alert("Login session error: " + userError.message);
-  return;
-}
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
 
-if (!userData || !userData.user) {
-  alert("No active Supabase login session was found.");
-  return;
-}
+    if (sessionError) throw sessionError;
+
+    const user = sessionData?.session?.user;
+
+    if (!user) {
+      throw new Error("No active login session. Please log in again.");
+    }
 
     const { data: teacher, error: profileError } = await db
       .from("profiles")
       .select("id, full_name, login_id, role")
-      .eq("id", userData.user.id)
+      .eq("id", user.id)
       .eq("role", "teacher")
       .maybeSingle();
 
     if (profileError) throw profileError;
 
     if (!teacher) {
-  alert("Teacher profile not found. Please check the teacher account and role in the database.");
-  return;
+      throw new Error("Teacher profile not found.");
     }
 
-    document.getElementById("teacherName").textContent =
-      "Name: " + teacher.full_name;
+    teacherName.textContent = "Name: " + teacher.full_name;
+    teacherId.textContent = "Teacher ID: " + teacher.login_id;
 
-    document.getElementById("teacherId").textContent =
-      "Teacher ID: " + teacher.login_id;
+    const { data: assignments, error: assignmentError } = await db
+      .from("teacher_assignments")
+      .select("id, class_id, subject_id, classes(class_name), subjects(subject_name)")
+      .eq("teacher_id", teacher.id);
 
-    const { data: assignments, error } = await db
-  .from("teacher_assignments")
-  .select("id, class_id, subject_id, classes(class_name), subjects(subject_name)")
-  .eq("teacher_id", teacher.id);
+    if (assignmentError) throw assignmentError;
 
-    if (error) throw error;
-
-    const container = document.getElementById("assignments");
     container.innerHTML = "";
 
     if (!assignments || assignments.length === 0) {
@@ -281,36 +284,39 @@ if (!userData || !userData.user) {
     }
 
     assignments.forEach((item, index) => {
-  const card = document.createElement("div");
-  card.className = "assignment";
+      const card = document.createElement("div");
+      card.className = "assignment";
 
-  const className = item.classes?.class_name || "Not available";
-  const subjectName = item.subjects?.subject_name || "Not available";
+      const className = item.classes?.class_name || "Not available";
+      const subjectName = item.subjects?.subject_name || "Not available";
 
-  const heading = document.createElement("strong");
-  heading.textContent = "Assignment " + (index + 1);
+      const heading = document.createElement("strong");
+      heading.textContent = "Assignment " + (index + 1);
 
-  const details = document.createElement("p");
-  details.textContent =
-    "Class: " + className +
-    " | Subject: " + subjectName;
+      const details = document.createElement("p");
+      details.textContent =
+        "Class: " + className +
+        " | Subject: " + subjectName;
 
-  const scoreButton = document.createElement("button");
-  scoreButton.textContent = "Enter Scores";
-  scoreButton.style.cssText =
-    "background:#174ea6;color:white;padding:10px 18px;border:0;border-radius:6px;cursor:pointer;margin-top:10px;";
+      const scoreButton = document.createElement("button");
+      scoreButton.textContent = "Enter Scores";
+      scoreButton.style.cssText =
+        "background:#174ea6;color:white;padding:10px 18px;border:0;border-radius:6px;cursor:pointer;margin-top:10px;";
 
-  scoreButton.onclick = () => openScoreEntry(item, teacher);
+      scoreButton.onclick = () => openScoreEntry(item, teacher);
 
-  card.append(heading, details, scoreButton);
-  container.appendChild(card);
-});
+      card.append(heading, details, scoreButton);
+      container.appendChild(card);
+    });
 
   } catch (error) {
-    document.getElementById("message").textContent =
+    teacherName.textContent = "Teacher information unavailable";
+    container.textContent = "Assignments could not be loaded.";
+    message.textContent =
       "Unable to load dashboard: " + error.message;
   }
 }
+
 
 async function logout() {
   if (!confirm("Are you sure you want to log out?")) return;
