@@ -3775,33 +3775,33 @@ card.append(
           attendance
         );
         card.appendChild(viewButton);
-        const approveButton = document.createElement("button");
-approveButton.textContent = "Approve Report";
-approveButton.style.background = "#173b70";
+    
+const approveButton = document.createElement("button");
+
+const totalSubjects = Number(report.total_subjects || 0);
+const completedSubjects = Number(report.completed_subjects || 0);
+
+const canApprove =
+  totalSubjects > 0 &&
+  completedSubjects === totalSubjects &&
+  report.status !== "approved";
+
+approveButton.textContent =
+  report.status === "approved" ? "Approved" : "Approve Report";
+
+approveButton.disabled = !canApprove;
+approveButton.style.background = canApprove ? "#173b70" : "#aeb7c4";
 approveButton.style.color = "#fff";
 approveButton.style.padding = "10px 16px";
 approveButton.style.border = "none";
 approveButton.style.borderRadius = "5px";
 approveButton.style.marginTop = "10px";
 approveButton.style.marginLeft = "8px";
-
-approveButton.disabled =
-  !report.total_subjects ||
-  report.completed_subjects !== report.total_subjects ||
-  report.status === "approved";
-
-if (approveButton.disabled) {
-  approveButton.style.opacity = "0.5";
-}
+approveButton.style.opacity = canApprove ? "1" : "0.55";
+approveButton.style.cursor = canApprove ? "pointer" : "not-allowed";
 
 approveButton.onclick = async () => {
-  if (
-    !report.total_subjects ||
-    report.completed_subjects !== report.total_subjects
-  ) {
-    alert("Complete all subjects before approving this report.");
-    return;
-  }
+  if (approveButton.disabled) return;
 
   const confirmation = confirm(
     "Are you sure you want to approve " +
@@ -3835,8 +3835,13 @@ approveButton.onclick = async () => {
   alert("Report card approved successfully.");
   approveButton.textContent = "Approved";
   approveButton.disabled = true;
+  approveButton.style.background = "#aeb7c4";
+  approveButton.style.opacity = "0.55";
+  approveButton.style.cursor = "not-allowed";
 };
+
 card.appendChild(approveButton);
+
 
 
         results.appendChild(card);
