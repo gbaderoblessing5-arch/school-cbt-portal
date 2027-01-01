@@ -3544,11 +3544,7 @@ if (!reportWindow) {
     alert("Please allow pop-ups to view the report card.");
     return;
   }
-  const computerResult = (results || []).find(item =>
-  (item.subject_name || "").toLowerCase().includes("computer")
-);
-
-alert(JSON.stringify(computerResult, null, 2));
+  
 
   const subjectRows = (results || []).map(item => `
     <tr>
