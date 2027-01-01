@@ -830,7 +830,6 @@ async function viewAcademicTerms() {
     alert("Unable to create academic session: " + error.message);
   }
   }
-
 async function viewStudents() {
   try {
     const { data: students, error } = await db
@@ -847,26 +846,25 @@ async function viewStudents() {
     const modal = document.createElement("div");
     modal.id = "studentListModal";
     modal.style.cssText =
-      "position:fixed;inset:0;background:#0009;z-index:9999;padding:15px;overflow:auto;";
+      "position:fixed;inset:0;background:#0009;z-index:20;padding:15px;overflow:auto;";
 
     const panel = document.createElement("div");
     panel.style.cssText =
-      "background:white;color:#172033;max-width:650px;margin:25px auto;padding:20px;border-radius:12px;";
+      "background:white;max-width:650px;margin:30px auto;padding:20px;border-radius:12px;";
 
     const heading = document.createElement("h2");
     heading.textContent = "Registered Students";
     heading.style.color = "#123c78";
     panel.appendChild(heading);
 
+    const close = document.createElement("button");
+    close.textContent = "Close";
+    close.onclick = () => modal.remove();
+    panel.appendChild(close);
+
     const count = document.createElement("p");
     count.textContent = "Total students: " + students.length;
     panel.appendChild(count);
-
-    const close = document.createElement("button");
-    close.textContent = "Close";
-    close.style.cssText = "background:#555;margin-bottom:12px;";
-    close.onclick = () => modal.remove();
-    panel.appendChild(close);
 
     if (students.length === 0) {
       const empty = document.createElement("p");
@@ -877,106 +875,83 @@ async function viewStudents() {
     students.forEach((student, index) => {
       const card = document.createElement("div");
       card.style.cssText =
-        "padding:15px;margin-top:12px;border:1px solid #dce4ef;border-radius:10px;background:#f8fafc;";
+        "padding:13px;margin-top:12px;border:1px solid #dce4ef;border-radius:8px;";
 
-      const name = document.createElement("h3");
+      const name = document.createElement("strong");
       name.textContent = (index + 1) + ". " + student.full_name;
-      name.style.color = "#123c78";
       card.appendChild(name);
 
-      const matric = document.createElement("p");
-      matric.innerHTML = "<strong>Matriculation Number:</strong>";
-      card.appendChild(matric);
-
-      const matricValue = document.createElement("p");
-      matricValue.textContent = student.login_id || "Not assigned";
-      matricValue.style.cssText =
-        "font-weight:bold;color:#087a43;font-size:16px;word-break:break-word;";
-      card.appendChild(matricValue);
-
-      const classInfo = document.createElement("p");
-      classInfo.textContent =
-        "Class: " + (student.classes?.class_name || "Not assigned");
-      card.appendChild(classInfo);
-
+      const details = document.createElement("p");
+      details.textContent =
+        "Matric Number: " + student.login_id +
+        " | Class: " +
+        (student.classes?.class_name || "Not assigned");
+      details.style.cssText = "font-size:13px;color:#52627a;";
+      card.appendChild(details);
       const editButton = document.createElement("button");
-      editButton.textContent = "Edit Student";
-      editButton.style.cssText =
-        "margin-top:8px;background:#123c78;";
+editButton.textContent = "Edit Student";
+editButton.style.cssText =
+  "margin-top:8px;background:#123c78;";
 
-      editButton.onclick = async () => {
-        const newName = prompt(
-          "Enter the student's new name:",
-          student.full_name
-        );
+editButton.onclick = async () => {
+  const newName = prompt(
+    "Enter the student's new name:",
+    student.full_name
+  );
 
-        if (!newName || !newName.trim()) return;
+  if (!newName || !newName.trim()) return;
 
-        const { error } = await db
-          .from("profiles")
-          .update({ full_name: newName.trim() })
-          .eq("id", student.id)
-          .eq("role", "student");
+  const { error } = await db
+    .from("profiles")
+    .update({ full_name: newName.trim() })
+    .eq("id", student.id)
+    .eq("role", "student");
 
-        if (error) {
-          alert("Unable to update student: " + error.message);
-          return;
-        }
+  if (error) {
+    alert("Unable to update student: " + error.message);
+    return;
+  }
 
-        alert("Student details updated successfully.");
-        modal.remove();
-        viewStudents();
-      };
+  alert("Student details updated successfully.");
+  modal.remove();
+  viewStudents();
+};
 
-      card.appendChild(editButton);
-
+card.appendChild(editButton);
       const resetButton = document.createElement("button");
-      resetButton.textContent = "Reset Password";
-      resetButton.style.cssText =
-        "margin-top:8px;margin-left:8px;background:#087a43;";
+resetButton.textContent = "Reset Password";
+resetButton.style.cssText =
+  "margin-top:8px;margin-left:8px;background:#087a43;";
 
-      resetButton.onclick = async () => {
-        if (!confirm("Reset password for " + student.full_name + "?")) return;
+resetButton.onclick = async () => {
+  if (!confirm("Reset password for " + student.full_name + "?")) return;
 
-        try {
-          const { data, error } = await db.functions.invoke(
-            "reset-student-password",
-            {
-              body: { student_id: student.id }
-            }
-          );
+  try {
+    const { data, error } = await db.functions.invoke(
+      "reset-student-password",
+      {
+        body: { student_id: student.id }
+      }
+    );
 
-          if (error) throw error;
+    if (error) throw error;
 
-          if (!data || !data.success) {
-            throw new Error(data?.error || "Password reset failed.");
-          }
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Password reset failed.");
+    }
 
-          alert(
-            "STUDENT PASSWORD RESET SUCCESSFUL\n\n" +
-            "Name: " + data.student.full_name + "\n" +
-            "Matric Number: " + student.login_id + "\n" +
-            "New Password: " + data.student.new_password +
-            "\n\nGive this password securely to the student."
-          );
-
-        } catch (error) {
-          alert("Unable to reset password: " + error.message);
-        }
-      };
-
-      card.appendChild(resetButton);
-      panel.appendChild(card);
-    });
-
-    modal.appendChild(panel);
-    document.body.appendChild(modal);
+    alert(
+      "STUDENT PASSWORD RESET SUCCESSFUL\n\n" +
+      "Name: " + data.student.full_name + "\n" +
+      "Matric Number: " + data.student.student_id + "\n" +
+      "New Password: " + data.student.new_password +
+      "\n\nGive this password securely to the student."
+    );
 
   } catch (error) {
-    alert("Unable to load students: " + error.message);
+    alert("Unable to reset password: " + error.message);
   }
-}
-
+};
 
 card.appendChild(resetButton);
       const deleteButton = document.createElement("button");
