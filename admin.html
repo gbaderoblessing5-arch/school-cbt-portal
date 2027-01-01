@@ -3538,12 +3538,6 @@ if (!reportWindow) {
   return;
 }
 
-  const reportWindow = window.open("", "_blank");
-
-  if (!reportWindow) {
-    alert("Please allow pop-ups to view the report card.");
-    return;
-  }
   
 
   const subjectRows = (results || []).map(item => `
