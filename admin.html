@@ -3522,26 +3522,26 @@ viewButton.onclick = async () => {
     return;
   }
 
-  // Hide subjects where no assessment mark has been entered.
-  // Keep a subject if at least one of CA1, CA2 or Exam has a recorded mark.
-  const results = (reportResults || [])
-    .filter(item =>
-      item.ca1 !== null ||
-      item.ca2 !== null ||
-      item.exam_score !== null
-    )
-    .map(item => ({
-      subject_name: item.subject_name,
-      ca1: item.ca1,
-      ca2: item.ca2,
-      exam_score: item.exam_score,
-      total_score: item.total_score,
-      grade: item.grade,
-      remark: item.remark
-    }));
+  // Keep every subject record available in report management.
+  // Empty subjects are hidden only in the print preview and can be restored.
+  const results = (reportResults || []).map(item => ({
+    subject_name: item.subject_name,
+    ca1: item.ca1,
+    ca2: item.ca2,
+    exam_score: item.exam_score,
+    total_score: item.total_score,
+    grade: item.grade,
+    remark: item.remark
+  }));
 
-const completedResults = results.filter(item => item.total_score !== null);
-const totalSubjectsCount = results.length;
+const printableResults = results.filter(item =>
+  item.ca1 != null || item.ca2 != null || item.exam_score != null
+);
+const removedResults = results.filter(item =>
+  item.ca1 == null && item.ca2 == null && item.exam_score == null
+);
+const completedResults = printableResults.filter(item => item.total_score != null);
+const totalSubjectsCount = printableResults.length;
 const completedSubjectsCount = completedResults.length;
 const overallTotal = completedResults.reduce(
   (sum, item) => sum + Number(item.total_score), 0
@@ -3559,7 +3559,7 @@ if (!reportWindow) {
 
   
 
-  const subjectRows = (results || []).map(item => `
+  const makeSubjectRow = item => `
     <tr>
       <td>${item.subject_name ?? ""}</td>
       <td>${item.ca1 ?? "-"}</td>
@@ -3569,7 +3569,11 @@ if (!reportWindow) {
       <td>${item.grade ?? "-"}</td>
       <td>${item.remark ?? "-"}</td>
     </tr>
-  `).join("");
+  `;
+  const subjectRows = printableResults.map(makeSubjectRow).join("");
+  const removedSubjectRows = removedResults.map(item =>
+    makeSubjectRow(item).replace("<tr>", '<tr class="removed-subject-row" style="display:none;">')
+  ).join("");
 
   reportWindow.document.write(`
     <!DOCTYPE html>
@@ -3757,7 +3761,19 @@ if (!reportWindow) {
     </head>
 
     <body>
+      <script>
+        function restoreRemovedSubjects() {
+          document.querySelectorAll(".removed-subject-row").forEach(row => {
+            row.style.display = "table-row";
+          });
+          const restoreButton = document.getElementById("restoreSubjectsBtn");
+          if (restoreButton) restoreButton.style.display = "none";
+          const count = document.getElementById("subjectsCompletedCount");
+          if (count) count.textContent = "${completedSubjectsCount} / ${results.length}";
+        }
+      </script>
       <div class="actions">
+        <button id="restoreSubjectsBtn" onclick="restoreRemovedSubjects()" style="display:${removedResults.length ? "inline-block" : "none"};background:#087a43;margin-right:8px;">Undo — Restore Empty Subjects</button>
         <button onclick="window.print()">Print Report Card</button>
       </div>
 
@@ -3777,7 +3793,7 @@ if (!reportWindow) {
           <p><strong>Class:</strong> ${classSelect.options[classSelect.selectedIndex].text}</p>
           <p><strong>Academic Session:</strong> ${termSelect.options[termSelect.selectedIndex].text}</p>
           <p><strong>Status:</strong> ${report.status}</p>
-          <p><strong>Subjects Completed:</strong> ${completedSubjectsCount} / ${totalSubjectsCount}</p>
+          <p><strong>Subjects Completed:</strong> <span id="subjectsCompletedCount">${completedSubjectsCount} / ${totalSubjectsCount}</span></p>
         </div>
 
         <table>
@@ -3792,8 +3808,9 @@ if (!reportWindow) {
               <th>Remark</th>
             </tr>
           </thead>
-          <tbody>
-            ${subjectRows || '<tr><td colspan="7">No subject results available</td></tr>'}
+          <tbody id="reportSubjectRows">
+            ${subjectRows}${removedSubjectRows}
+            ${results.length ? "" : '<tr><td colspan="7">No subject results available</td></tr>'}
           </tbody>
         </table>
 
