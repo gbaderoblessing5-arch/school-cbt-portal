@@ -3547,8 +3547,7 @@ const averageScore = completedSubjectsCount
 
 const { data: availableSubjects, error: availableSubjectsError } = await db
   .from("subjects")
-  .select("id, subject_name")
-  .eq("class_id", classSelect.value)
+  .select("id, subject_name, class_id, classes(class_name)")
   .order("subject_name");
 
 if (availableSubjectsError) {
@@ -3848,26 +3847,96 @@ if (!reportWindow) {
           if (!addButton || !editButton || !undoButton || !body) return;
 
           addButton.addEventListener("click", function () {
-            const existingIds = new Set(Array.from(body.querySelectorAll("tr[data-subject-id]")).map(row => row.getAttribute("data-subject-id")));
+            const existingIds = new Set(Array.from(body.querySelectorAll("tr[data-subject-id]"))
+              .map(row => row.getAttribute("data-subject-id")));
             const choices = availableSubjects.filter(subject => !existingIds.has(String(subject.id)));
-            if (!choices.length) { alert("There are no additional subjects for this class to add."); return; }
-            const choice = prompt("Enter the number of the subject to add:\\n" + choices.map((subject, index) => (index + 1) + ". " + subject.subject_name).join("\\n"));
-            if (choice === null || choice.trim() === "") return;
-            const selectedIndex = Number(choice) - 1;
-            if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= choices.length) { alert("Please enter a valid subject number."); return; }
-            const subject = choices[selectedIndex];
-            const row = document.createElement("tr");
-            row.setAttribute("data-subject-index", String(nextIndex++));
-            row.setAttribute("data-subject-id", String(subject.id));
-            [subject.subject_name, "-", "-", "-", "-", "-", "-"].forEach(value => {
-              const cell = document.createElement("td"); cell.textContent = value; row.appendChild(cell);
+
+            const oldPicker = document.getElementById("subjectSearchPicker");
+            if (oldPicker) oldPicker.remove();
+
+            const picker = document.createElement("div");
+            picker.id = "subjectSearchPicker";
+            picker.style.cssText = "position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+            const panel = document.createElement("div");
+            panel.style.cssText = "background:#fff;width:100%;max-width:520px;max-height:80vh;overflow:auto;border-radius:12px;padding:18px;box-shadow:0 8px 30px #0003;";
+            const heading = document.createElement("h3");
+            heading.textContent = "Search School Subjects";
+            heading.style.cssText = "margin:0 0 12px;color:#173b70;";
+            const search = document.createElement("input");
+            search.type = "search";
+            search.placeholder = "Type a subject name to search...";
+            search.style.cssText = "width:100%;padding:12px;border:1px solid #9aa9bb;border-radius:7px;margin-bottom:12px;font-size:16px;";
+            const note = document.createElement("p");
+            note.textContent = "Search all subjects registered in the school. The class is shown beside each subject.";
+            note.style.cssText = "font-size:12px;color:#555;margin:0 0 10px;";
+            const list = document.createElement("div");
+            const close = document.createElement("button");
+            close.type = "button";
+            close.textContent = "Close";
+            close.style.cssText = "margin-top:12px;background:#64748b;";
+            close.addEventListener("click", () => picker.remove());
+
+            function renderChoices() {
+              list.innerHTML = "";
+              const term = search.value.trim().toLowerCase();
+              const matches = choices.filter(subject =>
+                String(subject.subject_name || "").toLowerCase().includes(term) ||
+                String(subject.classes?.class_name || "").toLowerCase().includes(term)
+              );
+              if (!matches.length) {
+                const empty = document.createElement("p");
+                empty.textContent = choices.length
+                  ? "No matching subject found. Try another search."
+                  : "Every registered school subject is already included in this report preview.";
+                empty.style.cssText = "padding:12px;color:#666;";
+                list.appendChild(empty);
+                return;
+              }
+              matches.forEach(subject => {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.style.cssText = "display:block;width:100%;text-align:left;background:#f3f6fb;color:#173b70;border:1px solid #d5deea;border-radius:7px;padding:11px;margin:5px 0;";
+                item.textContent = subject.subject_name + " — " + (subject.classes?.class_name || "Class not specified") + "  + Add";
+                item.addEventListener("click", function () {
+                  const row = document.createElement("tr");
+                  row.setAttribute("data-subject-index", String(nextIndex++));
+                  row.setAttribute("data-subject-id", String(subject.id));
+                  [subject.subject_name, "-", "-", "-", "-", "-", "-"].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                  });
+                  const actionCell = document.createElement("td");
+                  actionCell.className = "edit-cell";
+                  actionCell.style.display = "none";
+                  const remove = document.createElement("button");
+                  remove.type = "button";
+                  remove.textContent = "Remove";
+                  remove.className = "remove-subject-btn";
+                  remove.addEventListener("click", function () {
+                    row.style.display = "none";
+                    hiddenRows.add(row);
+                    undoButton.style.display = "inline-block";
+                  });
+                  actionCell.appendChild(remove);
+                  row.appendChild(actionCell);
+                  body.appendChild(row);
+                  existingIds.add(String(subject.id));
+                  picker.remove();
+                });
+                list.appendChild(item);
+              });
+            }
+
+            search.addEventListener("input", renderChoices);
+            panel.append(heading, note, search, list, close);
+            picker.appendChild(panel);
+            picker.addEventListener("click", event => {
+              if (event.target === picker) picker.remove();
             });
-            const actionCell = document.createElement("td");
-            actionCell.className = "edit-cell"; actionCell.style.display = "none";
-            const remove = document.createElement("button");
-            remove.type = "button"; remove.textContent = "Remove"; remove.className = "remove-subject-btn";
-            remove.addEventListener("click", function () { row.style.display = "none"; hiddenRows.add(row); undoButton.style.display = "inline-block"; });
-            actionCell.appendChild(remove); row.appendChild(actionCell); body.appendChild(row);
+            document.body.appendChild(picker);
+            renderChoices();
+            search.focus();
           });
 
           editButton.addEventListener("click", function () {
