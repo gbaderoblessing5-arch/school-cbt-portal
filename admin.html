@@ -84,6 +84,7 @@ footer{text-align:center;color:#788398;font-size:12px;padding:25px}
 </div>
   
 
+<div class="item">
 <h3>👨‍🏫 Teachers</h3>
 <p>Register teachers and manage their login accounts.</p>
 
@@ -3757,41 +3758,7 @@ if (!reportWindow) {
     </head>
 
     <body>
-      <script>
-        (function () {
-          const editButton = document.getElementById("editSubjectsBtn");
-          const undoButton = document.getElementById("undoSubjectsBtn");
-          const hiddenRows = new Set();
 
-          editButton.addEventListener("click", function () {
-            document.querySelectorAll(".edit-cell").forEach(cell => cell.style.display = "table-cell");
-            editButton.style.display = "none";
-          });
-
-          document.querySelectorAll(".remove-subject-btn").forEach(button => {
-            button.addEventListener("click", function () {
-              const index = this.getAttribute("data-index");
-              const row = document.querySelector('[data-subject-index="' + index + '"]');
-              if (row) {
-                row.style.display = "none";
-                hiddenRows.add(index);
-                undoButton.style.display = "inline-block";
-              }
-            });
-          });
-
-          undoButton.addEventListener("click", function () {
-            hiddenRows.forEach(index => {
-              const row = document.querySelector('[data-subject-index="' + index + '"]');
-              if (row) row.style.display = "table-row";
-            });
-            hiddenRows.clear();
-            undoButton.style.display = "none";
-            document.querySelectorAll(".edit-cell").forEach(cell => cell.style.display = "none");
-            editButton.style.display = "inline-block";
-          });
-        })();
-      </script>
       <div class="actions">
         <button id="editSubjectsBtn" type="button">Edit Subjects</button>
         <button id="undoSubjectsBtn" type="button" style="display:none;background:#087a43;">Undo</button>
@@ -3856,6 +3823,35 @@ if (!reportWindow) {
           <div>Principal's Signature</div>
         </div>
       </div>
+      <script>
+        (function () {
+          const editButton = document.getElementById("editSubjectsBtn");
+          const undoButton = document.getElementById("undoSubjectsBtn");
+          const hiddenRows = new Set();
+          if (!editButton || !undoButton) return;
+          editButton.addEventListener("click", function () {
+            document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "table-cell"; });
+            editButton.style.display = "none";
+          });
+          document.querySelectorAll(".remove-subject-btn").forEach(button => {
+            button.addEventListener("click", function () {
+              const index = this.getAttribute("data-index");
+              const row = document.querySelector('[data-subject-index="' + index + '"]');
+              if (row) { row.style.display = "none"; hiddenRows.add(index); undoButton.style.display = "inline-block"; }
+            });
+          });
+          undoButton.addEventListener("click", function () {
+            hiddenRows.forEach(index => {
+              const row = document.querySelector('[data-subject-index="' + index + '"]');
+              if (row) row.style.display = "table-row";
+            });
+            hiddenRows.clear();
+            undoButton.style.display = "none";
+            document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "none"; });
+            editButton.style.display = "inline-block";
+          });
+        })();
+      <\/script>
     </body>
     </html>
   `);
