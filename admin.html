@@ -3838,20 +3838,20 @@ if (!reportWindow) {
       </div>
       <script>
         (function () {
-          const availableSubjects = \${JSON.stringify(availableSubjects || []).replace(/</g, "\\u003c")};
+          const availableSubjects = ${JSON.stringify(availableSubjects || []).replace(/</g, "\\u003c")};
           const addButton = document.getElementById("addSubjectBtn");
           const editButton = document.getElementById("editSubjectsBtn");
           const undoButton = document.getElementById("undoSubjectsBtn");
           const body = document.getElementById("reportSubjectRows");
           const hiddenRows = new Set();
-          let nextIndex = \${results.length};
+          let nextIndex = ${results.length};
           if (!addButton || !editButton || !undoButton || !body) return;
 
           addButton.addEventListener("click", function () {
             const existingIds = new Set(Array.from(body.querySelectorAll("tr[data-subject-id]")).map(row => row.getAttribute("data-subject-id")));
             const choices = availableSubjects.filter(subject => !existingIds.has(String(subject.id)));
             if (!choices.length) { alert("There are no additional subjects for this class to add."); return; }
-            const choice = prompt("Enter the number of the subject to add:\n" + choices.map((subject, index) => (index + 1) + ". " + subject.subject_name).join("\n"));
+            const choice = prompt("Enter the number of the subject to add:\\n" + choices.map((subject, index) => (index + 1) + ". " + subject.subject_name).join("\\n"));
             if (choice === null || choice.trim() === "") return;
             const selectedIndex = Number(choice) - 1;
             if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= choices.length) { alert("Please enter a valid subject number."); return; }
