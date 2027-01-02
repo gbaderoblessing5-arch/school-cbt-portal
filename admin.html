@@ -3581,46 +3581,63 @@ if (!reportWindow) {
         }
 
         .page {
-          max-width: 900px;
+          width: 194mm;
+          min-height: 281mm;
           margin: auto;
-          padding: 35px;
+          padding: 8mm;
           background: white;
-          border: 3px solid #173b70;
+          border: 2px solid #173b70;
         }
 
         .header {
           text-align: center;
-          border-bottom: 3px solid #173b70;
-          padding-bottom: 15px;
+          border-bottom: 2px solid #173b70;
+          padding-bottom: 7px;
+        }
+
+        .school-logo {
+          display: block;
+          width: 22mm;
+          height: 22mm;
+          object-fit: contain;
+          margin: 0 auto 4px;
         }
 
         .header h1 {
           color: #173b70;
           margin: 0;
-          font-size: 27px;
+          font-size: 21px;
+        }
+
+        .school-contact {
+          color: #444;
+          font-size: 9px;
+          margin-top: 4px;
         }
 
         .motto {
           color: #555;
           font-style: italic;
-          margin-top: 8px;
+          margin-top: 4px;
+          font-size: 11px;
         }
 
         .heading {
           text-align: center;
           color: #173b70;
-          margin: 22px 0;
-          font-size: 21px;
+          margin: 10px 0;
+          font-size: 16px;
         }
 
         .details {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 12px;
-          margin-bottom: 25px;
-          padding: 15px;
+          gap: 5px 10px;
+          margin-bottom: 10px;
+          padding: 8px;
           background: #f2f5fa;
           border: 1px solid #ccd5e2;
+          font-size: 10px;
         }
 
         .details p { margin: 5px 0; }
@@ -3634,37 +3651,44 @@ if (!reportWindow) {
         th {
           background: #173b70;
           color: white;
-          padding: 10px 5px;
+          padding: 6px 3px;
+          font-size: 9px;
         }
 
         td {
           border: 1px solid #ccd5e2;
-          padding: 9px 5px;
+          padding: 5px 3px;
           text-align: center;
+          font-size: 9px;
         }
 
         td:first-child { text-align: left; }
 
         .summary {
-          margin-top: 20px;
-          padding: 15px;
+          margin-top: 10px;
+          padding: 8px;
           border: 1px solid #ccd5e2;
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 12px;
+          gap: 6px;
+          font-size: 10px;
         }
 
         .remarks {
-          margin-top: 25px;
-          padding: 15px;
+          margin-top: 10px;
+          padding: 8px;
           border: 1px solid #ccd5e2;
-          min-height: 100px;
+          min-height: 55px;
+          font-size: 10px;
         }
+
+        .remarks p { margin: 4px 0; }
 
         .signatures {
           display: flex;
           justify-content: space-between;
-          margin-top: 65px;
+          margin-top: 28px;
+          font-size: 10px;
         }
 
         .signatures div {
@@ -3690,22 +3714,29 @@ if (!reportWindow) {
 
         @page {
           size: A4 portrait;
-          margin: 12mm;
+          margin: 8mm;
         }
 
         @media print {
-          body {
-            background: white;
+          html, body {
+            width: 194mm;
+            margin: 0;
             padding: 0;
+            background: white;
           }
 
           .page {
-            border: 2px solid #173b70;
-            max-width: none;
-            padding: 15px;
+            width: 194mm;
+            min-height: 281mm;
+            margin: 0;
+            padding: 7mm;
+            border: 1.5px solid #173b70;
+            page-break-after: avoid;
+            break-after: avoid-page;
           }
 
           .actions { display: none; }
+          .school-logo { width: 20mm; height: 20mm; }
         }
 
         @media (max-width: 600px) {
@@ -3724,7 +3755,9 @@ if (!reportWindow) {
 
       <div class="page">
         <div class="header">
+          <img class="school-logo" src="school-logo.jpg" alt="Dovefield International School logo">
           <h1>DOVEFIELD INTERNATIONAL SCHOOL</h1>
+          <div class="school-contact">Ifelodun Cooperative Building, Olodo Oroki, Oyo. | 08039661074, 09020543867</div>
           <div class="motto">Raising to the Next Leader.</div>
         </div>
 
