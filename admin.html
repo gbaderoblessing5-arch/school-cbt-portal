@@ -3761,19 +3761,8 @@ if (!reportWindow) {
     </head>
 
     <body>
-      <script>
-        function restoreRemovedSubjects() {
-          document.querySelectorAll(".removed-subject-row").forEach(row => {
-            row.style.display = "table-row";
-          });
-          const restoreButton = document.getElementById("restoreSubjectsBtn");
-          if (restoreButton) restoreButton.style.display = "none";
-          const count = document.getElementById("subjectsCompletedCount");
-          if (count) count.textContent = "${completedSubjectsCount} / ${results.length}";
-        }
-      </script>
       <div class="actions">
-        <button id="restoreSubjectsBtn" onclick="restoreRemovedSubjects()" style="display:${removedResults.length ? "inline-block" : "none"};background:#087a43;margin-right:8px;">Undo — Restore Empty Subjects</button>
+        <button id="restoreSubjectsBtn" onclick="document.querySelectorAll('.removed-subject-row').forEach(row => row.style.display='table-row'); this.style.display='none'; document.getElementById('subjectsCompletedCount').textContent='${completedSubjectsCount} / ${results.length}';" style="display:${removedResults.length ? "inline-block" : "none"};background:#087a43;margin-right:8px;">Undo — Restore Empty Subjects</button>
         <button onclick="window.print()">Print Report Card</button>
       </div>
 
