@@ -3430,6 +3430,7 @@ async function manageTeacherAssignments() {
       .select(`
         id,
         student_id,
+        term_id,
         status,
         total_subjects,
         completed_subjects,
@@ -3534,7 +3535,7 @@ const { data: scores, error: scoreError } = await db
   .from("student_subject_scores")
   .select("subject_id, ca1, ca2, exam_score")
   .eq("student_id", report.student_id)
-  .eq("term_id", termSelect.value);
+  .eq("term_id", report.term_id);
 
 if (scoreError) {
   alert(scoreError.message);
@@ -3593,6 +3594,16 @@ const results = (subjects || []).map(subject => {
     remark
   };
 });
+
+const completedResults = results.filter(item => item.total_score !== null);
+const totalSubjectsCount = results.length;
+const completedSubjectsCount = completedResults.length;
+const overallTotal = completedResults.reduce(
+  (sum, item) => sum + Number(item.total_score), 0
+);
+const averageScore = completedSubjectsCount
+  ? (overallTotal / completedSubjectsCount).toFixed(1)
+  : "Pending";
 
 const reportWindow = window.open("", "_blank");
 
@@ -3788,7 +3799,7 @@ if (!reportWindow) {
           <p><strong>Class:</strong> ${classSelect.options[classSelect.selectedIndex].text}</p>
           <p><strong>Academic Session:</strong> ${termSelect.options[termSelect.selectedIndex].text}</p>
           <p><strong>Status:</strong> ${report.status}</p>
-          <p><strong>Subjects Completed:</strong> ${report.completed_subjects ?? 0} / ${report.total_subjects ?? 0}</p>
+          <p><strong>Subjects Completed:</strong> ${completedSubjectsCount} / ${totalSubjectsCount}</p>
         </div>
 
         <table>
@@ -3809,8 +3820,8 @@ if (!reportWindow) {
         </table>
 
         <div class="summary">
-          <div><strong>Overall Total:</strong> ${report.overall_total ?? "Pending"}</div>
-          <div><strong>Average:</strong> ${report.average_score ?? "Pending"}</div>
+          <div><strong>Overall Total:</strong> ${completedSubjectsCount ? overallTotal : "Pending"}</div>
+          <div><strong>Average:</strong> ${averageScore}</div>
           <div><strong>Class Position:</strong> ${report.class_position ?? "Pending"}</div>
           <div><strong>Attendance:</strong> ${report.attendance_percentage == null ? "Pending" : report.attendance_percentage + "%"}</div>
         </div>
