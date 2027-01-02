@@ -3774,6 +3774,7 @@ if (!reportWindow) {
         <button id="addSubjectBtn" type="button" style="background:#087a43;">Add Subject</button>
         <button id="editSubjectsBtn" type="button">Edit Subjects</button>
         <button id="undoSubjectsBtn" type="button" style="display:none;background:#087a43;">Undo</button>
+        <button id="doneEditSubjectsBtn" type="button" style="display:none;background:#087a43;">Done</button>
         <button onclick="window.print()">Print Report Card</button>
       </div>
 
@@ -3841,10 +3842,11 @@ if (!reportWindow) {
           const addButton = document.getElementById("addSubjectBtn");
           const editButton = document.getElementById("editSubjectsBtn");
           const undoButton = document.getElementById("undoSubjectsBtn");
+          const doneEditButton = document.getElementById("doneEditSubjectsBtn");
           const body = document.getElementById("reportSubjectRows");
           const hiddenRows = new Set();
           let nextIndex = ${results.length};
-          if (!addButton || !editButton || !undoButton || !body) return;
+          if (!addButton || !editButton || !undoButton || !doneEditButton || !body) return;
 
           addButton.addEventListener("click", function () {
             const existingIds = new Set(Array.from(body.querySelectorAll("tr[data-subject-id]"))
@@ -3872,8 +3874,8 @@ if (!reportWindow) {
             const list = document.createElement("div");
             const close = document.createElement("button");
             close.type = "button";
-            close.textContent = "Close";
-            close.style.cssText = "margin-top:12px;background:#64748b;";
+            close.textContent = "Done";
+            close.style.cssText = "margin-top:12px;background:#087a43;";
             close.addEventListener("click", () => picker.remove());
 
             function renderChoices() {
@@ -3942,6 +3944,13 @@ if (!reportWindow) {
           editButton.addEventListener("click", function () {
             document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "table-cell"; });
             editButton.style.display = "none";
+            doneEditButton.style.display = "inline-block";
+          });
+
+          doneEditButton.addEventListener("click", function () {
+            document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "none"; });
+            doneEditButton.style.display = "none";
+            editButton.style.display = "inline-block";
           });
 
           document.querySelectorAll(".remove-subject-btn").forEach(button => {
@@ -3955,6 +3964,7 @@ if (!reportWindow) {
             hiddenRows.forEach(row => { row.style.display = "table-row"; });
             hiddenRows.clear(); undoButton.style.display = "none";
             document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "none"; });
+            doneEditButton.style.display = "none";
             editButton.style.display = "inline-block";
           });
         })();
