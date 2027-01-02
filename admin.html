@@ -3522,15 +3522,23 @@ viewButton.onclick = async () => {
     return;
   }
 
-  const results = (reportResults || []).map(item => ({
-    subject_name: item.subject_name,
-    ca1: item.ca1,
-    ca2: item.ca2,
-    exam_score: item.exam_score,
-    total_score: item.total_score,
-    grade: item.grade,
-    remark: item.remark
-  }));
+  // Hide subjects where no assessment mark has been entered.
+  // Keep a subject if at least one of CA1, CA2 or Exam has a recorded mark.
+  const results = (reportResults || [])
+    .filter(item =>
+      item.ca1 !== null ||
+      item.ca2 !== null ||
+      item.exam_score !== null
+    )
+    .map(item => ({
+      subject_name: item.subject_name,
+      ca1: item.ca1,
+      ca2: item.ca2,
+      exam_score: item.exam_score,
+      total_score: item.total_score,
+      grade: item.grade,
+      remark: item.remark
+    }));
 
 const completedResults = results.filter(item => item.total_score !== null);
 const totalSubjectsCount = results.length;
