@@ -3509,91 +3509,28 @@ viewButton.style.marginTop = "10px";
 
 
 viewButton.onclick = async () => {
-  const { data: studentProfile, error: profileError } = await db
-  .from("profiles")
-  .select("class_id")
-  .eq("id", report.student_id)
-  .single();
+  // Read the report-card results from the database view. This view joins
+  // the report, student, subjects and saved scores in one place.
+  const { data: reportResults, error: reportResultsError } = await db
+    .from("report_card_subject_results")
+    .select("subject_id, subject_name, ca1, ca2, exam_score, total_score, grade, remark")
+    .eq("report_card_id", report.id)
+    .order("subject_name");
 
-if (profileError) {
-  alert(profileError.message);
-  return;
-}
-
-const { data: subjects, error: subjectError } = await db
-  .from("subjects")
-  .select("id, subject_name")
-  .eq("class_id", studentProfile.class_id)
-  .order("subject_name");
-
-if (subjectError) {
-  alert(subjectError.message);
-  return;
-}
-
-const { data: scores, error: scoreError } = await db
-  .from("student_subject_scores")
-  .select("subject_id, ca1, ca2, exam_score")
-  .eq("student_id", report.student_id)
-  .eq("term_id", report.term_id);
-
-if (scoreError) {
-  alert(scoreError.message);
-  return;
-}
-
-const scoreMap = new Map(
-  (scores || []).map(score => [score.subject_id, score])
-);
-
-const results = (subjects || []).map(subject => {
-  const score = scoreMap.get(subject.id);
-
-  const complete = score &&
-    score.ca1 !== null &&
-    score.ca2 !== null &&
-    score.exam_score !== null;
-
-  const total = complete
-    ? Number(score.ca1) + Number(score.ca2) +
-      Number(score.exam_score)
-    : null;
-
-  let grade = "Pending";
-  let remark = "Pending";
-
-  if (complete) {
-    if (total >= 70) {
-      grade = "A";
-      remark = "Excellent";
-    } else if (total >= 60) {
-      grade = "B";
-      remark = "Very Good";
-    } else if (total >= 50) {
-      grade = "C";
-      remark = "Good";
-    } else if (total >= 45) {
-      grade = "D";
-      remark = "Fair";
-    } else if (total >= 40) {
-      grade = "E";
-      remark = "Pass";
-    } else {
-      grade = "F";
-      remark = "Fail";
-    }
+  if (reportResultsError) {
+    alert("Unable to load report-card scores: " + reportResultsError.message);
+    return;
   }
 
-  return {
-    subject_name: subject.subject_name,
-    ca1: score?.ca1 ?? null,
-    ca2: score?.ca2 ?? null,
-    exam_score: score?.exam_score ?? null,
-    total_score: total,
-    grade,
-    remark
-  };
-});
+  const results = (reportResults || []).map(item => ({
+    subject_name: item.subject_name,
+    ca1: item.ca1,
+    ca2: item.ca2,
+    exam_score: item.exam_score,
+    total_score: item.total_score,
+    grade: item.grade,
+    remark: item.remark
+  }));
 
 const completedResults = results.filter(item => item.total_score !== null);
 const totalSubjectsCount = results.length;
