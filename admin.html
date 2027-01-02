@@ -3525,6 +3525,7 @@ viewButton.onclick = async () => {
 
   // Keep all subjects in the report record. Admins can remove empty rows only in the print preview.
   const results = (reportResults || []).map(item => ({
+    subject_id: item.subject_id,
     subject_name: item.subject_name,
     ca1: item.ca1,
     ca2: item.ca2,
@@ -3543,6 +3544,17 @@ const overallTotal = completedResults.reduce(
 const averageScore = completedSubjectsCount
   ? (overallTotal / completedSubjectsCount).toFixed(1)
   : "Pending";
+
+const { data: availableSubjects, error: availableSubjectsError } = await db
+  .from("subjects")
+  .select("id, subject_name")
+  .eq("class_id", classSelect.value)
+  .order("subject_name");
+
+if (availableSubjectsError) {
+  alert("Unable to load the school's subjects: " + availableSubjectsError.message);
+  return;
+}
 
 const reportWindow = window.open("", "_blank");
 
@@ -3566,7 +3578,7 @@ if (!reportWindow) {
   `;
   const subjectRows = results.map((item, index) => {
     const emptySubject = item.ca1 == null && item.ca2 == null && item.exam_score == null;
-    const row = makeSubjectRow(item).replace("<tr>", '<tr data-subject-index="' + index + '">');
+    const row = makeSubjectRow(item).replace("<tr>", '<tr data-subject-index="' + index + '" data-subject-id="' + (item.subject_id ?? "") + '">');
     return emptySubject
       ? row.replace("</tr>", '<td class="edit-cell" style="display:none;"><button type="button" class="remove-subject-btn" data-index="' + index + '">Remove</button></td></tr>')
       : row.replace("</tr>", '<td class="edit-cell" style="display:none;"></td></tr>');
@@ -3760,6 +3772,7 @@ if (!reportWindow) {
     <body>
 
       <div class="actions">
+        <button id="addSubjectBtn" type="button" style="background:#087a43;">Add Subject</button>
         <button id="editSubjectsBtn" type="button">Edit Subjects</button>
         <button id="undoSubjectsBtn" type="button" style="display:none;background:#087a43;">Undo</button>
         <button onclick="window.print()">Print Report Card</button>
@@ -3825,28 +3838,53 @@ if (!reportWindow) {
       </div>
       <script>
         (function () {
+          const availableSubjects = \${JSON.stringify(availableSubjects || []).replace(/</g, "\\u003c")};
+          const addButton = document.getElementById("addSubjectBtn");
           const editButton = document.getElementById("editSubjectsBtn");
           const undoButton = document.getElementById("undoSubjectsBtn");
+          const body = document.getElementById("reportSubjectRows");
           const hiddenRows = new Set();
-          if (!editButton || !undoButton) return;
+          let nextIndex = \${results.length};
+          if (!addButton || !editButton || !undoButton || !body) return;
+
+          addButton.addEventListener("click", function () {
+            const existingIds = new Set(Array.from(body.querySelectorAll("tr[data-subject-id]")).map(row => row.getAttribute("data-subject-id")));
+            const choices = availableSubjects.filter(subject => !existingIds.has(String(subject.id)));
+            if (!choices.length) { alert("There are no additional subjects for this class to add."); return; }
+            const choice = prompt("Enter the number of the subject to add:\n" + choices.map((subject, index) => (index + 1) + ". " + subject.subject_name).join("\n"));
+            if (choice === null || choice.trim() === "") return;
+            const selectedIndex = Number(choice) - 1;
+            if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= choices.length) { alert("Please enter a valid subject number."); return; }
+            const subject = choices[selectedIndex];
+            const row = document.createElement("tr");
+            row.setAttribute("data-subject-index", String(nextIndex++));
+            row.setAttribute("data-subject-id", String(subject.id));
+            [subject.subject_name, "-", "-", "-", "-", "-", "-"].forEach(value => {
+              const cell = document.createElement("td"); cell.textContent = value; row.appendChild(cell);
+            });
+            const actionCell = document.createElement("td");
+            actionCell.className = "edit-cell"; actionCell.style.display = "none";
+            const remove = document.createElement("button");
+            remove.type = "button"; remove.textContent = "Remove"; remove.className = "remove-subject-btn";
+            remove.addEventListener("click", function () { row.style.display = "none"; hiddenRows.add(row); undoButton.style.display = "inline-block"; });
+            actionCell.appendChild(remove); row.appendChild(actionCell); body.appendChild(row);
+          });
+
           editButton.addEventListener("click", function () {
             document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "table-cell"; });
             editButton.style.display = "none";
           });
+
           document.querySelectorAll(".remove-subject-btn").forEach(button => {
             button.addEventListener("click", function () {
-              const index = this.getAttribute("data-index");
-              const row = document.querySelector('[data-subject-index="' + index + '"]');
-              if (row) { row.style.display = "none"; hiddenRows.add(index); undoButton.style.display = "inline-block"; }
+              const row = this.closest("tr");
+              if (row) { row.style.display = "none"; hiddenRows.add(row); undoButton.style.display = "inline-block"; }
             });
           });
+
           undoButton.addEventListener("click", function () {
-            hiddenRows.forEach(index => {
-              const row = document.querySelector('[data-subject-index="' + index + '"]');
-              if (row) row.style.display = "table-row";
-            });
-            hiddenRows.clear();
-            undoButton.style.display = "none";
+            hiddenRows.forEach(row => { row.style.display = "table-row"; });
+            hiddenRows.clear(); undoButton.style.display = "none";
             document.querySelectorAll(".edit-cell").forEach(cell => { cell.style.display = "none"; });
             editButton.style.display = "inline-block";
           });
