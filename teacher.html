@@ -198,6 +198,9 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
               ca1: a,
               ca2: b,
               exam_score: c,
+              ca1_source: "teacher",
+              ca2_source: "teacher",
+              exam_score_source: "teacher",
               entered_by: teacher.id,
               updated_at: new Date().toISOString()
             }, {
