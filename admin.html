@@ -3522,8 +3522,7 @@ viewButton.onclick = async () => {
     return;
   }
 
-  // Keep every subject record available in report management.
-  // Empty subjects are hidden only in the print preview and can be restored.
+  // Keep all subjects in the report record. Admins can remove empty rows only in the print preview.
   const results = (reportResults || []).map(item => ({
     subject_name: item.subject_name,
     ca1: item.ca1,
@@ -3534,14 +3533,8 @@ viewButton.onclick = async () => {
     remark: item.remark
   }));
 
-const printableResults = results.filter(item =>
-  item.ca1 != null || item.ca2 != null || item.exam_score != null
-);
-const removedResults = results.filter(item =>
-  item.ca1 == null && item.ca2 == null && item.exam_score == null
-);
-const completedResults = printableResults.filter(item => item.total_score != null);
-const totalSubjectsCount = printableResults.length;
+const completedResults = results.filter(item => item.total_score != null);
+const totalSubjectsCount = results.length;
 const completedSubjectsCount = completedResults.length;
 const overallTotal = completedResults.reduce(
   (sum, item) => sum + Number(item.total_score), 0
@@ -3570,10 +3563,13 @@ if (!reportWindow) {
       <td>${item.remark ?? "-"}</td>
     </tr>
   `;
-  const subjectRows = printableResults.map(makeSubjectRow).join("");
-  const removedSubjectRows = removedResults.map(item =>
-    makeSubjectRow(item).replace("<tr>", '<tr class="removed-subject-row" style="display:none;">')
-  ).join("");
+  const subjectRows = results.map((item, index) => {
+    const emptySubject = item.ca1 == null && item.ca2 == null && item.exam_score == null;
+    const row = makeSubjectRow(item).replace("<tr>", '<tr data-subject-index="' + index + '">');
+    return emptySubject
+      ? row.replace("</tr>", '<td class="edit-cell" style="display:none;"><button type="button" class="remove-subject-btn" data-index="' + index + '">Remove</button></td></tr>')
+      : row.replace("</tr>", '<td class="edit-cell" style="display:none;"></td></tr>');
+  }).join("");
 
   reportWindow.document.write(`
     <!DOCTYPE html>
@@ -3747,7 +3743,7 @@ if (!reportWindow) {
             break-after: avoid-page;
           }
 
-          .actions { display: none; }
+          .actions, .edit-cell { display: none !important; }
           .school-logo { width: 20mm; height: 20mm; }
         }
 
@@ -3761,8 +3757,44 @@ if (!reportWindow) {
     </head>
 
     <body>
+      <script>
+        (function () {
+          const editButton = document.getElementById("editSubjectsBtn");
+          const undoButton = document.getElementById("undoSubjectsBtn");
+          const hiddenRows = new Set();
+
+          editButton.addEventListener("click", function () {
+            document.querySelectorAll(".edit-cell").forEach(cell => cell.style.display = "table-cell");
+            editButton.style.display = "none";
+          });
+
+          document.querySelectorAll(".remove-subject-btn").forEach(button => {
+            button.addEventListener("click", function () {
+              const index = this.getAttribute("data-index");
+              const row = document.querySelector('[data-subject-index="' + index + '"]');
+              if (row) {
+                row.style.display = "none";
+                hiddenRows.add(index);
+                undoButton.style.display = "inline-block";
+              }
+            });
+          });
+
+          undoButton.addEventListener("click", function () {
+            hiddenRows.forEach(index => {
+              const row = document.querySelector('[data-subject-index="' + index + '"]');
+              if (row) row.style.display = "table-row";
+            });
+            hiddenRows.clear();
+            undoButton.style.display = "none";
+            document.querySelectorAll(".edit-cell").forEach(cell => cell.style.display = "none");
+            editButton.style.display = "inline-block";
+          });
+        })();
+      </script>
       <div class="actions">
-        <button id="restoreSubjectsBtn" onclick="document.querySelectorAll('.removed-subject-row').forEach(row => row.style.display='table-row'); this.style.display='none'; document.getElementById('subjectsCompletedCount').textContent='${completedSubjectsCount} / ${results.length}';" style="display:${removedResults.length ? "inline-block" : "none"};background:#087a43;margin-right:8px;">Undo — Restore Empty Subjects</button>
+        <button id="editSubjectsBtn" type="button">Edit Subjects</button>
+        <button id="undoSubjectsBtn" type="button" style="display:none;background:#087a43;">Undo</button>
         <button onclick="window.print()">Print Report Card</button>
       </div>
 
@@ -3782,7 +3814,7 @@ if (!reportWindow) {
           <p><strong>Class:</strong> ${classSelect.options[classSelect.selectedIndex].text}</p>
           <p><strong>Academic Session:</strong> ${termSelect.options[termSelect.selectedIndex].text}</p>
           <p><strong>Status:</strong> ${report.status}</p>
-          <p><strong>Subjects Completed:</strong> <span id="subjectsCompletedCount">${completedSubjectsCount} / ${totalSubjectsCount}</span></p>
+          <p><strong>Subjects Completed:</strong> ${completedSubjectsCount} / ${totalSubjectsCount}</p>
         </div>
 
         <table>
@@ -3795,11 +3827,12 @@ if (!reportWindow) {
               <th>Total</th>
               <th>Grade</th>
               <th>Remark</th>
+              <th class="edit-cell" style="display:none;">Action</th>
             </tr>
           </thead>
           <tbody id="reportSubjectRows">
-            ${subjectRows}${removedSubjectRows}
-            ${results.length ? "" : '<tr><td colspan="7">No subject results available</td></tr>'}
+            ${subjectRows}
+            ${results.length ? "" : '<tr><td colspan="8">No subject results available</td></tr>'}
           </tbody>
         </table>
 
